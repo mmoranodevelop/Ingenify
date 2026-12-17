@@ -164,7 +164,7 @@ See [how counts work](docs/adoption.md) for the public report and a local-only p
 
 Each [GitHub release](https://github.com/mmoranodevelop/Ingenify/releases) from 1.1.0 includes the standalone installer, a versioned ZIP for each client and [SHA-256 checksums](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/SHA256SUMS). The stable `ingenify-openai.zip` download is identical to the versioned OpenAI ZIP in that release.
 
-GitHub Actions rebuilds and tests the bundles on pushes and pull requests. A matching release tag on a verified commit from `main` publishes the archives and checksums, then downloads and checks them again. Marketplace submissions are separate.
+GitHub Actions tests the bundles on pushes and pull requests. For new stable tags, the [release workflow](https://github.com/mmoranodevelop/Ingenify/actions/workflows/release.yml) publishes to GitHub Releases and [npm](https://www.npmjs.com/package/ingenify) in parallel after the checks pass. Both channels receive the same `ingenify.tgz`. The workflow downloads both copies and checks them against the tested archive. Marketplace submissions are separate.
 
 For contributors, edit the shared sources and run `python3 -B scripts/package.py --sync` to refresh the Git catalogs and plugin directories. See [how releases work](docs/portability.md#build-and-release).
 

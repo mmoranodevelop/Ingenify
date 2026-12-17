@@ -45,6 +45,13 @@ jobs:
           python3 -B scripts/validation/publication.py --stage-release build/release
           python3 -B scripts/validation/npm_package.py build/release
           (cd build/release && sha256sum --strict -c SHA256SUMS)
+      - name: Rehearse npm publication without credentials
+        if: matrix.python == '3.12'
+        working-directory: build/release
+        run: npm publish ./ingenify.tgz --dry-run --offline --access public --tag latest --provenance --ignore-scripts --registry=https://registry.npmjs.org/ --loglevel=warn
+      - name: Check for npm conflicts before either publisher starts
+        if: github.ref_type == 'tag' && matrix.python == '3.12'
+        run: python3 -B scripts/validation/npm_release.py "$GITHUB_REF_NAME" build/release/ingenify.tgz
       - name: Test CLI lifecycle, packed executable and public setup discovery
         env:
           DISABLE_TELEMETRY: '1'
