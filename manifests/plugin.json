@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ingenify",
   "version": "1.0.0",
-  "description": "Test a startup idea, scope an MVP and build a verified first release on your own infrastructure. You decide when to deploy.",
+  "description": "Engineering skills for building features, debugging, and code review, with specialized agents on supported platforms.",
   "author": {
     "name": "Manuel Morano"
   },
@@ -10,28 +10,30 @@
   "repository": "https://github.com/mmoranodevelop/Ingenify",
   "license": "MIT",
   "keywords": [
-    "startup",
-    "customer-discovery",
-    "mvp",
-    "design",
+    "software-engineering",
+    "architecture",
+    "debugging",
+    "refactoring",
     "testing",
     "code-review",
-    "deployment"
+    "agents",
+    "deployment",
+    "mvp"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Ingenify",
-        "shortDescription": "From idea to live software",
-        "longDescription": "For developers building startups. Test your riskiest assumption, plan an MVP and design a first user journey in chat. With an accessible project, Python 3.12+ and your own tools, verify changes and prepare an assisted release. Production requires existing infrastructure, reviewed commands and your approval.",
+        "shortDescription": "Build, debug, and review code",
+        "longDescription": "Start with a bug report, a pull request, or an idea for a new product. Ingenify helps you compare designs, implement features, and refactor existing code. Reproduce a bug, add a regression test, and check the fix against the original failure. See which tests passed for the current revision and which checks need to run again. For a new product, test demand and define an MVP before building. Planning works in chat. Running local checks requires project access, Python 3.12+, and your build tools. Deploying to production requires your approval.",
         "developerName": "Manuel Morano",
         "websiteURL": "https://github.com/mmoranodevelop/Ingenify",
         "logo": "./assets/logo.png",
         "composerIcon": "./assets/icon.png",
         "defaultPrompt": [
-          "Help me test demand for a new SaaS idea.",
-          "Turn the validated idea into a first working version.",
-          "Check this project's readiness for an assisted release."
+          "Help me reproduce a bug and write a regression test before fixing it.",
+          "Review this diff for regressions and missing tests. Leave the code unchanged.",
+          "Compare two architectures for my MVP and explain the trade-offs."
         ],
         "category": "Developer Tools",
         "privacyPolicyURL": "https://github.com/mmoranodevelop/Ingenify/blob/main/PRIVACY.md",

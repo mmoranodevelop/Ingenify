@@ -2,30 +2,34 @@
 
 # Ingenify
 
-**Turn a customer problem into a tested first release.**
+**Build features, fix bugs, and know what the tests actually covered.**
 
-Ingenify is a plugin for developers building startups with AI. Start with a rough idea, a validated product or a repository you already maintain. Ask in your own language. Ingenify helps you decide what to build, tests the result and keeps a record of what still needs your attention.
+Ingenify gives developers engineering skills for new and existing codebases. Ask it to trace a bug, compare architectures, or review a pull request. On supported platforms, specialized agents can split the work and review the result independently.
+
+For a bug fix, Ingenify starts by reproducing the failure. It checks the fix against the original case and records the results for that revision. If a relevant input changes, it flags the checks you need to repeat.
 
 [Install](#install) · [Try a prompt](#try-a-prompt) · [Run the demo](#run-the-demo) · [Host compatibility](docs/portability.md) · [MIT license](LICENSE)
 
 ## Try a prompt
 
-> I want to help bakeries sell leftover bread. What should I test this week before writing code?
+> Two customers can reserve the last item at the same time. Find the cause without changing the code.
 
-Get a proposed customer segment, the riskiest assumption and a small experiment with a measurable threshold. If you already have evidence, share it and go straight to the next decision.
+Once you understand the failure, ask for a regression test and a fix. Use the same skills for everyday engineering work or to take a new product from an idea to its first release.
 
-| Your next request | What you get |
+| Try asking | What to expect |
 |---|---|
-| “Three shops agreed to a pilot. Scope a first version for pickup only.” | A one-page brief with the core journey, exclusions, costs and an activation metric. |
-| “Design the pickup screen for phone and desktop.” | An interactive prototype, component states, motion rules and checks for keyboard use. |
-| “Build the reservation API. Two people might claim the last box.” | An implementation plan, a concurrency test and evidence of who actually got the box. |
-| “Review release readiness. Stop before deployment.” | Findings tied to the candidate, missing checks and a recovery plan for your infrastructure. |
+| “Compare a conditional update with row locking for this API.” | A recommendation based on correctness, throughput, and the cost of changing your stack. |
+| “Fix the race and prove only one request can succeed.” | A failing case before the fix and the result of rerunning it afterward. |
+| “Refactor this module without changing its public API.” | A behavioral baseline and a comparison after the change. |
+| “Review this diff. Focus on permissions and test coverage.” | Findings tied to the code, their impact, and missing tests. |
+| “What should I test before building a bakery pickup app?” | A customer segment, a demand experiment, and a threshold for deciding whether to build an MVP. |
+| “Review release readiness. Stop before deployment.” | Evidence for this revision, outstanding risks, and a recovery plan. |
 
 You control where work stops. Ask for an investigation to stay read-only. Ask Ingenify to resume a project to pick up from its last verified step.
 
 ## Install
 
-**1.0.0 release candidate.** One repository contains ready-to-install plugins for six clients. You can try Ingenify directly from a trusted checkout. Access to the Git repository is required while listings are pending.
+**1.0.0 release candidate.** One repository contains ready-to-install plugins for six clients. You can try Ingenify directly from a trusted checkout. Choose the client you use below.
 
 ```sh
 git clone https://github.com/mmoranodevelop/Ingenify.git
@@ -63,4 +67,4 @@ From the checkout run `python3 -B scripts/demo.py` and open `build/demo.html`. T
 
 [Workflow reference](docs/reference.md) · [Design decisions](docs/explanation.md) · [Measurements and limitations](docs/benchmark.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-For help, include your host, version, expected result and a minimal example in [GitHub Issues](https://github.com/mmoranodevelop/Ingenify/issues) when accessible. Keep private data and security reports out of public issues.
+For help, include your host, version, expected result and a minimal example in [GitHub Issues](https://github.com/mmoranodevelop/Ingenify/issues). Keep private data and security reports out of public issues.

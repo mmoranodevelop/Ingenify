@@ -2,7 +2,7 @@
   "name": "ingenify",
   "displayName": "Ingenify",
   "version": "1.0.0",
-  "description": "Test a startup idea, scope an MVP and build a verified first release on your own infrastructure. You decide when to deploy.",
+  "description": "Engineering skills for building features, debugging, and code review, with specialized agents on supported platforms.",
   "author": {
     "name": "Manuel Morano"
   },
@@ -10,13 +10,15 @@
   "repository": "https://github.com/mmoranodevelop/Ingenify",
   "license": "MIT",
   "keywords": [
-    "startup",
-    "customer-discovery",
-    "mvp",
-    "design",
+    "software-engineering",
+    "architecture",
+    "debugging",
+    "refactoring",
     "testing",
     "code-review",
-    "deployment"
+    "agents",
+    "deployment",
+    "mvp"
   ],
   "icon": "./assets/logo.png"
 }

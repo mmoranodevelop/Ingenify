@@ -31,9 +31,9 @@ For Antigravity, use the local checkout command above. Support for selecting a r
 
 ## First use
 
-Start a fresh conversation, choose the skill and ask “Help me test demand for a bakery pickup service.” In Claude Code use `/ingenify:ingenify` or `/ingenify:ingenify-scale`. Help, status and read-only review should leave the project untouched.
+Start a fresh conversation, choose the skill and ask “Review this diff for regressions and missing tests. Leave the code unchanged.” In Claude Code use `/ingenify:ingenify` or `/ingenify:ingenify-scale`. Help, status and read-only review should leave the project untouched.
 
-Chat can produce a brief and an experiment. Current research needs access to relevant sources. Implementation needs an authorized project. Verification requires trusted tools and a separate reviewer. Production needs additional approval. See [runtime instructions](reference.md) and [privacy](../PRIVACY.md).
+Chat can compare designs, review pasted code or plan a product experiment. Current research needs access to relevant sources. Implementation needs an authorized project. Verification requires trusted tools and a separate reviewer. Production needs additional approval. See [runtime instructions](reference.md) and [privacy](../PRIVACY.md).
 
 If discovery fails, verify the host version, installation path and active profile. Remove a duplicate development install, reload the client and confirm the two skills. When moving a project, protect `.ingenify/` with the same access controls as the project. Uninstalling the plugin leaves these records in place.
 

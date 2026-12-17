@@ -1,6 +1,6 @@
 ---
 name: ingenify
-description: "Use Ingenify to test a startup idea, define an MVP, design and build software, fix a bug or verify a release. Also handles explicit Ingenify help and project status."
+description: "Use Ingenify to design software, implement features, debug failures, refactor code, measure performance, review changes, or verify a release. For new products, test demand and define an MVP. Also handles explicit Ingenify help and project status."
 ---
 
 # Ingenify

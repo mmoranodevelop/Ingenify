@@ -4,13 +4,13 @@
     "name": "Manuel Morano"
   },
   "metadata": {
-    "description": "Test a startup idea, scope an MVP and build a verified first release on your own infrastructure. You decide when to deploy."
+    "description": "Engineering skills for building features, debugging, and code review, with specialized agents on supported platforms."
   },
   "plugins": [
     {
       "name": "ingenify",
       "source": "plugins/cursor",
-      "description": "Test a startup idea, scope an MVP and build a verified first release on your own infrastructure. You decide when to deploy."
+      "description": "Engineering skills for building features, debugging, and code review, with specialized agents on supported platforms."
     }
   ]
 }

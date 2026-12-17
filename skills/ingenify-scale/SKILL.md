@@ -1,6 +1,6 @@
 ---
 name: ingenify-scale
-description: "Coordinate a design contest, independent implementation tasks or an agent dashboard for a selected project."
+description: "Compare architectures or implementations against agreed criteria, coordinate independent tasks across available agents, or inspect the agent dashboard for a selected project."
 ---
 
 # Ingenify scale
