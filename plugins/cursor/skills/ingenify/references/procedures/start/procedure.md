@@ -1,0 +1,11 @@
+# Start
+
+Resolve the requested outcome first. Comparing multiple technical designs or implementations goes to design-contest, even for a new product. Reserve evaluate for commercial viability of a product idea. Deploying a current build onto a specified host is release regardless of packaging. Use migration when the request involves a transition from a previous system, data conversion or compatibility during a cutover. A destination by itself does not imply a migration.
+
+Match intent before inspecting a previous goal. Explain, investigate, review, status and catch-up are read-only unless the user separately requests an edit. Return findings in chat, no file writes or pending run. For investigation trace the call path and separate hypotheses from measured facts. For review rank concrete risks by severity with file, impact and verification. For a contest or split use `skills/ingenify-scale/SKILL.md`.
+
+For a new product choose explore when no idea is fixed, evaluate for a proposed idea, execute for a chosen solution with evidence or explicitly accepted risk. For a change use bug, feature, refactor, performance or migration based on the requested behavior. Use existing infrastructure unless the user requests a change. For a release-only request inspect an existing candidate and its evidence. When a matching run is unavailable, choose change release. Map existing behaviors to tasks and verify the current implementation without adding features.
+
+Use the active run only for a matching goal. A different goal suspends the old run, archives it and starts an isolated run. Resume by id. Clarify only when two objectives genuinely fit. Cancel on request. Do not consume unrelated conversation. A standalone lesson, model setup, explanation, cleanup or dashboard stops after its requested operation.
+
+Stop at the requested milestone. A vague startup request normally ends at experiment. A scope request ends at scope. A code request ends at security, an explicitly requested PR at pr, a production request at deploy or improve if launch follow-up is included. Never expand a planning request into implementation.

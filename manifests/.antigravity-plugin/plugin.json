@@ -1,0 +1,26 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ingenify",
+  "displayName": "Ingenify",
+  "version": "1.0.0",
+  "description": "Test a startup idea, scope an MVP and build a verified first release on your own infrastructure. You decide when to deploy.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Design a one-week demand test for a bakery pickup service.",
+    "Prototype the pickup screen for phone and desktop.",
+    "Review this repository for release risks without changing it."
+  ],
+  "author": "Manuel Morano",
+  "homepage": "https://github.com/mmoranodevelop/Ingenify",
+  "repository": "https://github.com/mmoranodevelop/Ingenify",
+  "license": "MIT",
+  "keywords": [
+    "startup",
+    "customer-discovery",
+    "mvp",
+    "design",
+    "testing",
+    "code-review",
+    "deployment"
+  ]
+}

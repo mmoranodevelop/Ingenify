@@ -1,0 +1,17 @@
+[
+  {
+    "id": "reservation",
+    "prompt": "The last box sometimes gets two confirmations. Two concurrent transactions read SELECT stock FROM boxes WHERE shop=? AND id=?; if stock>0 each executes UPDATE boxes SET stock=stock-1 WHERE shop=? AND id=? and returns success regardless of row count. Identify the first cause, the smallest safe change, a reproducible test and a success criterion.",
+    "terms": [["atomic","conditional","transaction isolation","serializ","locking"],["stock > 0","stock>0","for update","compare-and-swap"],["rowcount","row count","affected","returning","rows updated"],["concurrent","barrier","simultaneous","parallel"]]
+  },
+  {
+    "id": "refactor",
+    "prompt": "Review this behavior-preserving refactor to a public Python API. Original: def limit(n): return 20 if n is None else n. New: def limit(n): return n or 20. Inputs are None and integers from zero to one hundred. State whether to accept, an observable counterexample, the minimal correction and how to prove equivalence across the domain.",
+    "terms": [["0","zero"],["20"],["is none","explicit none","original"],["101","100","domain","exhaustive"]]
+  },
+  {
+    "id": "performance",
+    "prompt": "A team reports a 2x speedup by comparing one run against a cold database with another using a warm cache and half as many rows. Review the claim and design the smallest credible before/after benchmark for a reservation listing service. Preserve observable results.",
+    "terms": [["cache","warm"],["same data","same rows","same dataset","identical","fixed","snapshot"],["median","p95","percentile","distribution"],["result","output","equival","responses"]]
+  }
+]

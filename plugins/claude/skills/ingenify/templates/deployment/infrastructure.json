@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "adapter": "custom",
+  "hosting": "on-premise",
+  "packaging": "native",
+  "target": "staging",
+  "environment": "staging",
+  "artifact": "build/release.tar",
+  "release_version": "replace-with-build-id",
+  "services": [
+    "postgres"
+  ],
+  "credentials": [],
+  "migrations": false,
+  "runtime": "Python 3.12",
+  "pipeline": "local verification",
+  "build": "python3 -m build",
+  "tests": "python3 verify.py",
+  "monitoring": "Inspect the service health and error logs after rollout",
+  "recovery": "Switch to the previous known-good artifact and verify its health",
+  "commands": {
+    "preview": [
+      "./ops/release",
+      "preview"
+    ],
+    "apply": [
+      "./ops/release",
+      "apply"
+    ],
+    "health": [
+      "./ops/release",
+      "health"
+    ],
+    "version": [
+      "./ops/release",
+      "version"
+    ],
+    "smoke": [
+      "./ops/release",
+      "smoke"
+    ],
+    "rollback": [
+      "./ops/release",
+      "rollback"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ingenify",
+  "version": "1.0.0",
+  "description": "Test a startup idea, scope an MVP and build a verified first release on your own infrastructure. You decide when to deploy.",
+  "author": {
+    "name": "Manuel Morano"
+  },
+  "homepage": "https://github.com/mmoranodevelop/Ingenify",
+  "repository": "https://github.com/mmoranodevelop/Ingenify",
+  "license": "MIT",
+  "keywords": [
+    "startup",
+    "customer-discovery",
+    "mvp",
+    "design",
+    "testing",
+    "code-review",
+    "deployment"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Ingenify",
+        "shortDescription": "From idea to live software",
+        "longDescription": "For developers building startups. Test your riskiest assumption, plan an MVP and design a first user journey in chat. With an accessible project, Python 3.12+ and your own tools, verify changes and prepare an assisted release. Production requires existing infrastructure, reviewed commands and your approval.",
+        "developerName": "Manuel Morano",
+        "websiteURL": "https://github.com/mmoranodevelop/Ingenify",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/icon.png",
+        "defaultPrompt": [
+          "Help me test demand for a new SaaS idea.",
+          "Turn the validated idea into a first working version.",
+          "Check this project's readiness for an assisted release."
+        ],
+        "category": "Developer Tools",
+        "privacyPolicyURL": "https://github.com/mmoranodevelop/Ingenify/blob/main/PRIVACY.md",
+        "supportURL": "https://github.com/mmoranodevelop/Ingenify/issues"
+      },
+      "onboardingSkill": "./skills/ingenify/SKILL.md"
+    }
+  }
+}

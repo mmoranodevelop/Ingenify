@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forno Alba · Sacchetto della sera</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f3e8;color:#36251f;font:17px/1.5 system-ui,sans-serif}
+main{width:min(94%,900px);margin:clamp(16px,7vh,80px) auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:15px 4px;gap:12px}
+header{margin-bottom:12px}
+b,h1{font-family:Georgia,serif}
+b{font-size:26px;letter-spacing:-.05em}
+small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:650}
+article{display:grid;grid-template-columns:45% auto;border:1px solid #d5c8b7;border-radius:20px;overflow:hidden;background:#fffcf6}
+figure{margin:0;background:#efac76;display:grid;place-items:center}
+svg{width:90%;max-height:420px}
+section{padding:clamp(24px,4vw,47px)}
+h1{font-weight:500;line-height:1.04;font-size:clamp(38px,5.4vw,56px);letter-spacing:-.05em;margin:10px 0 16px}
+p{margin:0 0 24px}
+dl{font-size:16px;margin:18px 0 28px}
+dl div{display:flex;justify-content:space-between;border-top:1px solid #e6dacb;padding:10px 0}
+dd{font-weight:650;margin:0}
+button{color:white;background:#135345;font:inherit;font-weight:650;width:100%;padding:16px 10px;border:none;border-radius:11px;cursor:pointer}
+button:hover{background:#0d4035}
+button:focus-visible{outline:3px solid #64200c;outline-offset:4px}
+button:disabled{cursor:default}
+output{display:block;color:#13483a;font-weight:650}
+output:not(:empty){padding:12px 0}
+footer{font-size:14px;color:#675548}
+@media(max-width:680px){
+  main{max-width:480px;margin:6px auto}
+  header{margin:0}article{grid-template-columns:1fr}
+  svg{height:184px}section{padding:22px}
+  h1{font-size:36px}p,dl{margin-bottom:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b>Forno Alba</b><small>Palermo · Demo</small></header>
+<article>
+<figure aria-hidden="true">
+<svg viewBox="0 0 350 360" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="176" cy="320" rx="125" ry="15" fill="#d58c59"/>
+<g stroke="#572e19" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#f3ce91" d="M75 143l87-30 118 18-96 48z"/>
+<g transform="rotate(22 202 124)">
+<rect x="177" y="12" width="72" height="218" rx="36" fill="#c37531"/>
+<path stroke="#ffe0a2" stroke-width="13" d="M191 68l41-24m-41 64 41-24m-41 64 41-24"/>
+</g>
+<path fill="#a55421" d="M90 180C15 75 137 19 186 134L216 196Z"/>
+<path fill="none" stroke="#f8c071" stroke-width="11" d="M70 128q1-35 33-46m-4 60q2-36 37-48m-6 59q4-22 26-31"/>
+<path fill="#bb6739" d="M242 163l38-32-14 163-36 22z"/>
+<path fill="#f9dda9" d="M75 143l21 8 12-8 21 9 15-7 18 10 16-6 20 9 16-6 15 11 13-7-12 160H89Z"/>
+<circle cx="158" cy="236" r="44" fill="#fff3d4"/>
+<path d="M131 246h54m-49 10h43m-20-49v8m-23 5 7 6m39-6-7 6" fill="none"/>
+<path d="M142 245a16 16 0 0 1 32 0Z" fill="#db6437"/>
+</g>
+</svg>
+</figure>
+<section>
+<small>Ultima disponibilità</small>
+<h1>Il sacchetto della sera</h1>
+<p>Pane e focaccia di oggi, da ritirare al forno prima della chiusura.</p>
+<dl><div><dt>Ritiro oggi</dt><dd>18:30 – 19:00</dd></div><div><dt>Paghi al forno</dt><dd>4,00 €</dd></div></dl>
+<button type="button">Prenota il sacchetto</button>
+<output aria-live="polite"></output>
+</section>
+</article>
+<footer>Simulazione locale. Nessun acquisto reale.</footer>
+</main>
+<script>
+const action = document.querySelector("button");
+const statusLine = document.querySelector("output");
+action.addEventListener("click", async () => {
+  action.disabled = true;
+  statusLine.textContent = "Verifica disponibilità…";
+  try {
+    const response = await fetch("/reservation", {method:"POST"});
+    if (![201,409].includes(response.status)) throw new Error("Unavailable");
+    action.hidden = true;
+    document.querySelector("section small").textContent = response.status === 201 ? "Prenotato" : "Esaurito";
+    statusLine.textContent = response.status === 201
+      ? "Prenotazione confermata. Ti aspettiamo dalle 18:30."
+      : "Il sacchetto è appena stato prenotato da un’altra persona.";
+  } catch {
+    statusLine.textContent = "Non possiamo confermare la prenotazione.";
+    action.textContent = "Riprova";
+    action.disabled = false;
+    action.focus();
+  }
+});
+</script>
+</body></html>

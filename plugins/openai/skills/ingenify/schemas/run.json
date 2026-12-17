@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "flow": {
+      "type": "string",
+      "enum": [
+        "new-project",
+        "change"
+      ]
+    },
+    "route": {
+      "type": "string",
+      "minLength": 1
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "paused",
+        "cancelled",
+        "completed"
+      ]
+    },
+    "until": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pr": {
+      "type": "boolean"
+    },
+    "needs_ui": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "revision": {
+      "type": "object",
+      "properties": {
+        "head": {
+          "type": "string"
+        },
+        "tree": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "head",
+        "tree"
+      ]
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "passed",
+              "failed",
+              "blocked",
+              "skipped",
+              "stale"
+            ]
+          },
+          "skill": {
+            "type": "string",
+            "minLength": 1
+          },
+          "depends": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "skill",
+          "depends"
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "project_id",
+    "flow",
+    "route",
+    "goal",
+    "status",
+    "until",
+    "pr",
+    "needs_ui",
+    "revision",
+    "sequence",
+    "steps"
+  ]
+}

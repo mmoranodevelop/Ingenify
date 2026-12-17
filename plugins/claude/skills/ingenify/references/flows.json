@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "flows": {
+    "new-project": {
+      "steps": [
+        {
+          "id": "idea",
+          "skill": "idea-sampling"
+        },
+        {
+          "id": "market",
+          "skill": "market-research",
+          "routes": [
+            "explore",
+            "evaluate"
+          ]
+        },
+        {
+          "id": "customer",
+          "skill": "customer-discovery",
+          "routes": [
+            "explore",
+            "evaluate"
+          ]
+        },
+        {
+          "id": "competitors",
+          "skill": "competitor-analysis",
+          "routes": [
+            "explore",
+            "evaluate"
+          ]
+        },
+        {
+          "id": "experiment",
+          "skill": "experiment-design",
+          "routes": [
+            "explore",
+            "evaluate"
+          ]
+        },
+        {
+          "id": "strategy",
+          "skill": "product-strategy"
+        },
+        {
+          "id": "economics",
+          "skill": "business-model"
+        },
+        {
+          "id": "price",
+          "skill": "pricing"
+        },
+        {
+          "id": "scope",
+          "skill": "mvp-scope"
+        },
+        {
+          "id": "outcome",
+          "skill": "outcome-analysis"
+        },
+        {
+          "id": "interface",
+          "skill": "interface-design",
+          "when": "needs_ui"
+        },
+        {
+          "id": "architecture",
+          "skill": "architecture"
+        },
+        {
+          "id": "plan",
+          "skill": "task-board"
+        },
+        {
+          "id": "implement",
+          "skill": "multi-agent-code"
+        },
+        {
+          "id": "ci",
+          "skill": "prepare-ci"
+        },
+        {
+          "id": "test",
+          "skill": "test-maker"
+        },
+        {
+          "id": "review",
+          "skill": "independent-review"
+        },
+        {
+          "id": "security",
+          "skill": "security-check"
+        },
+        {
+          "id": "pr",
+          "skill": "pull-request",
+          "when": "pr_requested"
+        },
+        {
+          "id": "deploy",
+          "skill": "deploy"
+        },
+        {
+          "id": "launch",
+          "skill": "launch"
+        },
+        {
+          "id": "improve",
+          "skill": "autoimprove"
+        }
+      ]
+    },
+    "change": {
+      "steps": [
+        {
+          "id": "repro",
+          "skill": "reproduce",
+          "routes": [
+            "bug"
+          ]
+        },
+        {
+          "id": "cause",
+          "skill": "code-review",
+          "routes": [
+            "bug"
+          ]
+        },
+        {
+          "id": "baseline",
+          "skill": "change-design",
+          "routes": [
+            "feature",
+            "refactor",
+            "performance",
+            "migration"
+          ]
+        },
+        {
+          "id": "red",
+          "skill": "test-first",
+          "routes": [
+            "bug",
+            "feature"
+          ]
+        },
+        {
+          "id": "plan",
+          "skill": "task-board"
+        },
+        {
+          "id": "implement",
+          "skill": "multi-agent-code"
+        },
+        {
+          "id": "ci",
+          "skill": "prepare-ci"
+        },
+        {
+          "id": "test",
+          "skill": "test-maker"
+        },
+        {
+          "id": "review",
+          "skill": "independent-review"
+        },
+        {
+          "id": "security",
+          "skill": "security-check"
+        },
+        {
+          "id": "pr",
+          "skill": "pull-request",
+          "when": "pr_requested"
+        },
+        {
+          "id": "deploy",
+          "skill": "deploy"
+        },
+        {
+          "id": "launch",
+          "skill": "launch"
+        },
+        {
+          "id": "improve",
+          "skill": "autoimprove"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run": {
+      "type": "string",
+      "minLength": 1
+    },
+    "step": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "object",
+      "properties": {
+        "head": {
+          "type": "string"
+        },
+        "tree": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "head",
+        "tree"
+      ]
+    },
+    "created": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "argv": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "exit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "argv",
+          "exit"
+        ]
+      },
+      "minItems": 0
+    },
+    "report": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "run",
+    "step",
+    "summary",
+    "revision",
+    "created",
+    "checks",
+    "report"
+  ]
+}

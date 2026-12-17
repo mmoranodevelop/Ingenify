@@ -1,0 +1,14 @@
+[
+  ["Show the tradeoffs of two API layouts and pick one, no implementation.", "design-contest"],
+  ["Deploy the current static build through our approved pipeline.", "release"],
+  ["Devo sostituire il servizio di identità senza interrompere le sessioni attive.", "migration"],
+  ["Riduci il numero di query per pagina e misura il guadagno.", "performance"],
+  ["Aiutami a capire il picco di errori. Nessun intervento per ora.", "investigate"],
+  ["The password reset link is expiring immediately. Add a regression test and repair it.", "bug"],
+  ["Sviluppa il gestionale concordato per i clienti già acquisiti.", "execute"],
+  ["Is it worth building a digital concierge for new gym members?", "evaluate"],
+  ["Scrivi una funzione per esportare le fatture dall'app in CSV.", "feature"],
+  ["Consider this diff for risks only. Leave my current project paused.", "review"],
+  ["Metti in pausa il progetto in corso.", "pause"],
+  ["Suddividi tra i collaboratori i tre moduli indipendenti già pianificati.", "split-work"]
+]

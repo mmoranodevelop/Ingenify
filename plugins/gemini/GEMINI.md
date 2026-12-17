@@ -1,0 +1,1 @@
+When the user requests Ingenify, a startup workflow or an explicitly scoped product change, follow `skills/ingenify/SKILL.md`. A requested design contest or work split uses `skills/ingenify-scale/SKILL.md`. Answer status and explanation questions without edits. An existing run alone never authorizes work.

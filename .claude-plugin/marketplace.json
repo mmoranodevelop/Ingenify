@@ -1,0 +1,16 @@
+{
+  "name": "ingenify-tools",
+  "owner": {
+    "name": "Manuel Morano"
+  },
+  "metadata": {
+    "description": "Test a startup idea, scope an MVP and build a verified first release on your own infrastructure. You decide when to deploy."
+  },
+  "plugins": [
+    {
+      "name": "ingenify",
+      "source": "./plugins/claude",
+      "description": "Test a startup idea, scope an MVP and build a verified first release on your own infrastructure. You decide when to deploy."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# Private pilots, working notes, state and generated deliverables
+/beta/
+/docs/local/
+.ingenify/
+/dist/
+/build/
+
+# Workstation and development dependencies
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+node_modules/
+.coverage
+htmlcov/
+*.log
+
+# Local credentials
+.env
+.env.*
+.npmrc
+*.key
+*.p12
+*.pfx
+*.pem
+id_rsa
+id_ed25519
