@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: autoimprove
 description: "Record a lesson and propose a reproducible project check or plugin improvement."
 ---

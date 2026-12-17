@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: change-design
 description: "Plan a feature, refactor, performance improvement or migration against a baseline."
 ---

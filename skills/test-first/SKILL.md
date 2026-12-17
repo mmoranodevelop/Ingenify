@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: test-first
 description: "Exercise a new acceptance assertion before a bug fix or feature change."
 ---

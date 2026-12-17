@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: catch-up
 description: "Explain progress and outstanding decisions without changing the project."
 ---

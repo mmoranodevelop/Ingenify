@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: mvp-scope
 description: "Turn the founder's choice into a small measurable launch scope."
 ---

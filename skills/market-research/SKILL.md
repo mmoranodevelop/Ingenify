@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: market-research
 description: "Establish reachable demand, sources and gaps before designing a product."
 ---

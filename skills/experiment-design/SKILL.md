@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: experiment-design
 description: "Choose an inexpensive demand experiment and a decision rule."
 ---

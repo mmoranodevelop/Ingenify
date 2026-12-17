@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: pull-request
 description: "Prepare an authorized pull request and verify its remote state on the tested revision."
 ---

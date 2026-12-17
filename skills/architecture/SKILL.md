@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: architecture
 description: "Compose the project's technical layers, contracts and release constraints."
 ---

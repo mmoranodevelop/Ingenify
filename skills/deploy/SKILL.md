@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: deploy
 description: "Prepare, preview, confirm, apply and verify a release on the customer's existing infrastructure."
 ---

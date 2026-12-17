@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: revise-skill
 description: "Draft maintainable, reviewable improvements from project evidence."
 ---

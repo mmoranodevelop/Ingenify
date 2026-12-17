@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: outcome-analysis
 description: "Define the top task, activation metric and UI requirement."
 ---

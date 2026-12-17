@@ -16,6 +16,7 @@ def fixture(path, *args):
             return dict({"id": 42, "tag_name": tag, "prerelease": False, "draft": False,
                          "assets": [{"name": "ingenify-openai-1.0.1.zip", "download_count": 3},
                                     {"name": "ingenify-openai.zip", "download_count": 2},
+                                    {"name": "ingenify.tgz", "download_count": 4},
                                     {"name": "SHA256SUMS", "download_count": 9}]}, **extra)
         return json.dumps([[release("v1.0.2", draft=True), release("v1.0.1"), release("<html>")],
                            [release("v1.0.0", reactions={"heart": 2})]])
@@ -38,7 +39,7 @@ class Adoption(unittest.TestCase):
         self.assertEqual(data["releases"][0]["reactions"], {"installed": 2, "first_task": 1, "repeat_use": 0})
         self.assertEqual(data["releases"][1]["reactions"]["repeat_use"], 2)
         body = adoption.report(data)
-        self.assertIn("| 5 | 2 | 1 | 0 |", body)
+        self.assertIn("| 4 | 5 | 2 | 1 | 0 |", body)
         self.assertNotIn("SHA256SUMS", body)
         self.assertNotIn("<html>", body)
 

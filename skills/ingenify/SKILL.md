@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: ingenify
 description: "Use Ingenify to design software, implement features, debug failures, refactor code, measure performance, review changes, or verify a release. For new products, test demand and define an MVP. Also handles explicit Ingenify help and project status."
 ---
@@ -27,3 +28,9 @@ Continue to local execution only for requested project work with the necessary c
 With a writable project and Python 3.12+, set IG to the absolute path of `scripts/ingenify.py`. From the project root run `python3 "$IG" doctor`. If a run exists, inspect `python3 "$IG" run status` before any write. Read `skills/memory/SKILL.md` for decisions. Only the lead owns state. Use the CLI for every transition.
 
 Read `references/flows.json` for routes and `references/operations.md` for the current report contract. Load only the current `skills/<skill>/SKILL.md` and its applicable references. Keep drafts separate from observed results. Stop on blocked evidence or unavailable authority. A missing independent reviewer requires human review. Finish with results, evidence, remaining risk and the next decision. Distinguish preparation, staging and verified production.
+
+## Coordinate the next assignment
+
+After matching the goal and starting or explicitly resuming a run, use `python3 "$IG" run next`. Read the assigned role and procedure from the trusted installation. Bind the assignment to the returned revision, step, report and sequence. A role is a responsibility. Use a separate worker only when the host supports it and the user authorized delegation. Otherwise work sequentially and retain the independent review gate. Never self-certify a review.
+
+If there is no assignment, inspect status and explain the stop or blocker. When a check is stale, repeat it against the current candidate. Before submitting evidence the lead compares the revision and passes `--expect SEQUENCE` before the subcommand. On conflict reload status. Ask for the next assignment after each accepted report until the agreed stop. A release assignment grants no permission to deploy.

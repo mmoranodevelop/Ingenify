@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: idea-sampling
 description: "Explore, evaluate or execute an idea according to the founder's existing evidence."
 ---

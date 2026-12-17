@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: business-model
 description: "Compare unit economics and operational cost scenarios for the first release."
 ---

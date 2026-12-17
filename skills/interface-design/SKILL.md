@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: interface-design
 description: "Specify information architecture, responsive layout, visual tokens and motion. Verify the prototype against rendered geometry and accessible states."
 ---

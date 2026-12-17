@@ -89,15 +89,24 @@ class Distribution(unittest.TestCase):
             script = self.out / "plugins" / host / "skills/ingenify/scripts/ingenify.py"
             return json.loads(subprocess.check_output([sys.executable, str(script), "--project", str(project), *args]))
         run = cli("openai", "run", "start", "new-project", "evaluate", "A bakery pilot", "--until", "experiment")
+        for host in HOSTS:
+            plan = cli(host, "run", "next")
+            self.assertEqual(plan["sequence"], run["sequence"])
+            self.assertEqual(plan["assignment"]["role"], "sampler")
+            for key in ["role_file", "procedure"]:
+                resource = Path(plan["assignment"][key])
+                self.assertTrue(resource.is_file() and resource.is_relative_to(self.out / "plugins" / host))
         name = f".ingenify/runs/{run['id']}/reports/idea.json"
         from fixtures.boxes_case import REPORTS
         (project / name).write_text(json.dumps(dict(REPORTS["idea"], summary="Pilot")))
         item = cli("claude", "evidence", "idea", name)
         cli("grok", "run", "pause")
+        self.assertIsNone(cli("cursor", "run", "next")["assignment"])
         resumed = cli("antigravity", "run", "resume")
         self.assertEqual(resumed["id"], run["id"])
         self.assertIn(item["id"], resumed["steps"][0]["evidence"])
         self.assertEqual(cli("gemini", "validate")["next"]["id"], "market")
+        self.assertEqual(cli("claude", "run", "next")["assignment"]["step"], "market")
         self.assertEqual(cli("cursor", "run", "status")["next"]["id"], "market")
 
     def test_installed_read_only_runtime(self):

@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: launch
 description: "Define the first customer journey, instrument activation and prioritize the next experiment."
 ---

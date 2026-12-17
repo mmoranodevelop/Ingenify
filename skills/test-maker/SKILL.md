@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: test-maker
 description: "Exercise the integrated product with observable acceptance checks and repeat the original failure case."
 ---

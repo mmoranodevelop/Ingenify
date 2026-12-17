@@ -11,7 +11,7 @@ from runtime.board import waves
 from runtime.evidence import cohort, submit
 from runtime.flow import require, routes
 from runtime.release import ADAPTERS, detect, doctor, init_profile, release
-from runtime.state import control, load_run, migrate, next_step, persist, restore, start
+from runtime.state import control, handoff, load_run, migrate, next_step, persist, restore, start
 from runtime.storage import Project, read
 
 
@@ -31,7 +31,7 @@ def parser():
     begin.add_argument("goal")
     begin.add_argument("--pr", action="store_true")
     begin.add_argument("--until", default="security")
-    for action in ("pause", "archive", "cancel", "migrate", "status"):
+    for action in ("pause", "archive", "cancel", "migrate", "status", "next"):
         runs.add_parser(action)
     runs.add_parser("resume").add_argument("--until")
     runs.add_parser("restore").add_argument("id")
@@ -68,8 +68,10 @@ def execute(args, command):
         return detect(p)
     if cmd == "waves":
         return waves(read(p.local(args.board)), args.limit, args.retry, args.budget)
-    if cmd == "validate" or action == "status":
-        run = load_run(p)
+    if cmd == "validate" or action in ("status", "next"):
+        run = load_run(p, args.expect)
+        if action == "next":
+            return handoff(run)
         if cmd == "validate":
             require(all(s["status"] not in {"stale", "failed", "blocked", "running"} for s in run["steps"]),
                     "Run needs attention, inspect run status")

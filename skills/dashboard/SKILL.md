@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: dashboard
 description: "Render the current project decisions, delivery evidence and worker status offline."
 ---

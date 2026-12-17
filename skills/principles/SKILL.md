@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: principles
 description: The output bar every run reads before it writes. Use at the start of a flow, a design contest, or a split of the work.
 ---

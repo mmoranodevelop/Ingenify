@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: prepare-ci
 description: "Prepare the customer's verification pipeline before final tests and PR."
 ---

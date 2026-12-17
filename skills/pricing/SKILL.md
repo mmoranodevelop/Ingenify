@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: pricing
 description: "Test willingness to pay and pricing structure before implementing billing."
 ---

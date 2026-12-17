@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: reproduce
 description: "Observe the reported bug before editing production code."
 ---

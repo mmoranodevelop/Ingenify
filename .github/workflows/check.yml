@@ -24,6 +24,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - name: Validate source, scenarios and installed runtimes
         run: python3 -B scripts/test_check.py --repo
       - name: Build host distributions and verify tagged versions
@@ -39,7 +43,19 @@ jobs:
           fi
           (cd dist && sha256sum --strict -c SHA256SUMS)
           python3 -B scripts/validation/publication.py --stage-release build/release
+          python3 -B scripts/validation/npm_package.py build/release
           (cd build/release && sha256sum --strict -c SHA256SUMS)
+      - name: Test CLI lifecycle, packed executable and public setup discovery
+        env:
+          DISABLE_TELEMETRY: '1'
+          DO_NOT_TRACK: '1'
+          npm_config_ignore_scripts: 'true'
+        run: |
+          node --test tests/cli.test.mjs
+          test "$(npx --offline --yes "file:$PWD/build/release/ingenify.tgz" --version)" = "$(node -p 'require("./package.json").version')"
+          npx --yes skills@1.11.0 add . --list > "$RUNNER_TEMP/skills.txt"
+          grep -F 'Found 1 skill' "$RUNNER_TEMP/skills.txt" | grep -v 'skills'
+          grep -F 'setup-ingenify' "$RUNNER_TEMP/skills.txt"
       - name: Check schemas and YAML
         run: |
           python3 -m pip install 'jsonschema>=4.22,<5' 'PyYAML>=6,<7'
@@ -70,6 +86,7 @@ jobs:
           if-no-files-found: error
           path: |
             build/release/*.zip
+            build/release/ingenify.tgz
             build/release/SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.python == '3.12' && github.ref_type != 'tag'

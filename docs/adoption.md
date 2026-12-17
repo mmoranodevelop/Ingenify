@@ -9,6 +9,9 @@ The [public report](https://github.com/mmoranodevelop/Ingenify/actions/workflows
 | Signal | Interpretation | Limit |
 |---|---|---|
 | Stars and forks | Interest in the repository | Anyone can star without installing. |
+| GitHub installer archive | Requests for `ingenify.tgz` | Downloaded by the CLI and release checks. npm registry downloads have a separate counter. |
+| [skills.sh](https://skills.sh/mmoranodevelop/Ingenify) | Setup guide acquisitions where CLI telemetry is enabled | The user may stop before setup. [Telemetry can be disabled](https://skills.sh/docs/cli). |
+| npm downloads | Package requests from the registry | Local caches, automated jobs, repeat downloads and the GitHub archive prevent a one-to-one mapping to installs. |
 | ZIP downloads by release and filename | [GitHub release asset requests](https://docs.github.com/en/rest/releases/assets) | Verification bots, retries, updates and both OpenAI filenames count. A source clone, GitHub's automatic source ZIP or manual copy can bypass these assets. |
 | 👍 on a release | Voluntary installation signal | A reaction can also mean approval. |
 | 🚀 on a release | Voluntary first-task signal | A task can be a chat review or a local run. |

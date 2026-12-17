@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 · 17 December 2026
+
+- Install the full engineering workflow from one dependency-free Node CLI. Choose a native client or shared portable installation. Verify the registration, update or uninstall with the same manager.
+- Expose a single `setup-ingenify` guide through skills.sh. Keep the two operating entry points inside the product.
+- Use `run next` to hand the next eligible step to the right role after rechecking the revision and evidence. Include nine role briefs even in clients without a native agent registry.
+- Publish a verified installer tarball alongside the six client packages and their SHA-256 checksums.
 
 - Install both portable skills from GitHub without a marketplace. Check integrity, update or remove the pair in a shared, Claude, project or custom directory.
 - Add a [copyable workflow](docs/chat.md) for assistants without a skill loader.

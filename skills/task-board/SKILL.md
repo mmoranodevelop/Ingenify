@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: task-board
 description: "Turn accepted requirements into executable tasks with explicit dependency and resource ownership."
 ---

@@ -2,9 +2,38 @@
 
 Ingenify has two entry points, **ingenify** for product and engineering work and **ingenify-scale** for comparing options or coordinating tasks. Replies follow the user's language. The host controls file access, subagents, network access and command execution.
 
+## Ingenify installer
+
+The installer ships six complete distributions, the host catalogs needed for local installation and a portable option. Use Node.js 22.20 or newer. From a reviewed checkout run `node cli/ingenify.mjs`, or use the verified installer archive. Run one of the following commands at a time.
+
+```sh
+npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz doctor
+npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz install --only codex
+npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz update --only codex
+npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz uninstall --only codex
+```
+
+- **Choose a client.** With no arguments the installer lists available clients and prompts for one. Target codex, claude, cursor, grok, antigravity, gemini or portable. The portable target links the complete workflow to `~/.agents/skills`. It includes nine role briefs. Codex and Gemini also receive these briefs where native agent registration is unavailable. The other four bundles include nine native agent definitions.
+- **Review first.** Use `--dry-run` for a plan. The installer needs the client CLI on PATH or the macOS Gemini app's Antigravity helper. `--all` selects detected native clients, grouping the unified Grok and Cursor registry. Each install is independent. Use `--yes` only after you have reviewed the client, source and permissions. Host-specific trust dialogs may still appear.
+- **Inspect the result.** `doctor` reads inventories. `doctor --only CLIENT` requires a verified CLI-managed installation and exits nonzero for a missing or external copy. Verify activation by opening a fresh session. The installer never issues a model prompt. Python 3.12+ is needed for workflows that execute local checks.
+- **Keep one owner.** The client may depend on the files in `~/.ingenify-tools/CLIENT/source`. Keep them in place. The installer checks local hashes and refuses to replace unmanaged installations. Use the original manager to remove a conflicting copy. Updates use the version of the installer you launch. If a replacement fails, the CLI tries to restore the previous source and registration. Check any retained backup before retrying. Uninstallation leaves project records intact.
+- **Check the release.** For a reproducible installation use `releases/download/v1.1.0/ingenify.tgz` instead of the latest URL. Download the file and SHA256SUMS from the same GitHub release to verify the digest before running `npx file:./ingenify.tgz`.
+
+### Guided discovery
+
+`npx skills add mmoranodevelop/Ingenify --skill setup-ingenify` offers the setup guide. The two operational entry points, all procedures and agent definitions ship together. Internal source documents and Claude catalog entries carry discovery metadata so the default skills.sh search only exposes setup. The guide never silently installs, starts work or sends events.
+
 ## Portable skills
 
-Start with the [GitHub quick start](../README.md#install). The two skills are independent of any model API. Discovery, available tools and credentials belong to the client. The installer uses the same packaging code as the six hosts and takes its input from the local checkout. No provider login, package registry, background process or marketplace is involved in this step.
+For a Python-only installation, run the following outside your work project.
+
+```sh
+git clone --depth 1 https://github.com/mmoranodevelop/Ingenify.git
+cd Ingenify
+python3 scripts/install.py
+```
+
+For Claude Code use `python3 scripts/install.py --claude` instead of the last command. The two skills are independent of any model API. Discovery, available tools and credentials belong to the client. The installer uses the same packaging code as the six hosts and takes its input from the local checkout. No provider login, package registry, background process or marketplace is involved in this step.
 
 | Client documentation | Destination under your home folder | Option |
 |---|---|---|
@@ -80,6 +109,8 @@ If discovery fails, verify the host version, installation path and active profil
 
 ## Local verification on 17 December 2026
 
+The 1.1.0 installer was exercised with isolated profiles for Codex CLI 0.147.0, Claude Code 2.1.346, the unified Cursor/Grok 2.0.15 CLI, Antigravity 1.5.27, Gemini CLI 0.74.0 and portable links. These checks cover installation, inventory and removal. They do not establish hosted model behavior, desktop activation, remote Windows paths or a paid subscription. Earlier native bundle checks follow.
+
 All six bundles were generated twice, checked for matching bytes and exercised with read-only plugin files. An automated handoff starts in the Codex bundle, adds evidence through Claude, pauses through Grok and resumes through Antigravity. Gemini and Cursor read the same next step. This test invokes the bundled runtimes outside model sessions.
 
 | Target | Observed in a disposable profile | Remaining coverage |
@@ -97,13 +128,16 @@ The native demo uses temporary staging. The Docker case uses an isolated contain
 
 Edit the source material in `skills/`, `agents/`, `scripts/`, `templates/` and `manifests/`. The Git snapshots and three catalog files are generated. Keep manual changes out of those paths. Run `python3 -B scripts/package.py --sync` and review the generated changes together with the source. It replaces generated files, prunes obsolete clean tracked files and refuses to delete unexpected local files.
 
-- **Branch pushes and pull requests** run [Check Ingenify](../.github/workflows/check.yml) with read-only repository permissions. The build produces `ingenify-packages` with six versioned ZIPs, the stable OpenAI copy and checksums, and `ingenify-git` with the catalog tree and a patch. Branch builds report outdated snapshots. Pull requests fail if the checked-in catalogs or plugin directories differ from a fresh build. Run `python3 -B scripts/package.py --sync` and commit the reviewed changes to the PR branch.
+- **Branch pushes and pull requests** run [Check Ingenify](../.github/workflows/check.yml) with read-only repository permissions. The build produces `ingenify-packages` with the npm tarball, six versioned ZIPs, the stable OpenAI copy and checksums, and `ingenify-git` with the catalog tree and a patch. Branch builds report outdated snapshots. Pull requests fail if the checked-in catalogs or plugin directories differ from a fresh build. Run `python3 -B scripts/package.py --sync` and commit the reviewed changes to the PR branch.
 - **Run [Release](../.github/workflows/release.yml) on main** to generate a review branch if the snapshots have changed. Open the comparison link in the job summary, review and merge before tagging. With no drift the job creates no branch.
-- **Push a version tag** such as `v1.0.1` on a reviewed commit from main to **publish immediately after verification**. The workflow checks the tag against the manifests, requires matching snapshots and publishes the tested archives with `SHA256SUMS`. It downloads the public release assets again and compares them byte for byte. A retry checks an existing publication without overwriting it. Inspect any existing draft manually. Marketplace submission is a separate action.
+- **Push a version tag** such as `v1.1.0` on a reviewed commit from main to **publish immediately after verification**. The workflow checks the tag against the manifests, requires matching snapshots and publishes the tested archives with `SHA256SUMS`. It downloads the public release assets again and compares them byte for byte. A retry checks an existing publication without overwriting it. Inspect any existing draft manually. Marketplace submission is a separate action.
+
+The npm package version must match every host manifest. The build compares every tarball member with the reviewed source and rejects extra files or lifecycle hooks. For npm publication use the exact verified tarball downloaded from the tagged GitHub release. Compare its SHA-256 with that release before publishing. The GitHub tag workflow does not use npm credentials.
 
 ## Reproduce the checks
 
 ```sh
+node --test tests/cli.test.mjs
 python3 -B scripts/test_check.py --repo
 python3 -B scripts/package.py --check
 python3 -B scripts/validation/publication.py

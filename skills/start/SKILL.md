@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: start
 description: "Route the current purpose and limit the run to the requested deliverable."
 ---

@@ -39,7 +39,8 @@ def releases():
                 kinds = api(f"/releases/{int(release['id'])}/reactions?per_page=100",
                             "--paginate", "--jq", ".[].content").splitlines()
                 counts = {kind: kinds.count(kind) for kind in SIGNALS}
-            rows.append({"tag": tag, "zip_downloads": downloads,
+            installer = next((int(a["download_count"]) for a in release["assets"] if a["name"] == "ingenify.tgz"), None)
+            rows.append({"tag": tag, "zip_downloads": downloads, "installer_downloads": installer,
                          "reactions": {label: int(counts.get(kind, 0)) for kind, label in SIGNALS.items()}})
     return rows
 
@@ -68,16 +69,21 @@ def report(data):
             value = f"{traffic['count']} total, {traffic['uniques']} unique" if traffic else "unavailable"
             lines.append(f"- {name.title()} in GitHub's last 14 days — {value}")
     lines.extend(["", "## Public release counters", "",
-                  "| Version | ZIP requests | 👍 Installed | 🚀 First task | ❤️ Reused |",
-                  "|---|---:|---:|---:|---:|"])
+                  "| Version | GitHub CLI archive requests | ZIP requests | 👍 Installed | 🚀 First task | ❤️ Reused |",
+                  "|---|---:|---:|---:|---:|---:|"])
     for row in data["releases"]:
         signals = row["reactions"]
+        downloads = row.get("installer_downloads")
         lines.append(f"| [{row['tag']}](https://github.com/{REPO}/releases/tag/{row['tag']}) | "
+                     f"{downloads if downloads is not None else '—'} | "
                      f"{sum(row['zip_downloads'].values())} | {signals['installed']} | "
                      f"{signals['first_task']} | {signals['repeat_use']} |")
     lines.extend(["", "Reactions are voluntary signals. They can overlap, be removed or mean something else. "
                   "Downloads include automation, repeated requests and both OpenAI filenames. "
                   "None of these counters measures unique installs or active users.",
+                  "", "[skills.sh setup activity](https://skills.sh/mmoranodevelop/Ingenify) and "
+                  "[npm downloads](https://www.npmjs.com/package/ingenify) have separate counters. "
+                  "A setup request does not establish that the plugin was installed.",
                   "", "## Requests per ZIP", "", "| Release | File | Count |", "|---|---|---:|"])
     for row in data["releases"]:
         for name, count in sorted(row["zip_downloads"].items()):

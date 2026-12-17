@@ -4,7 +4,7 @@ import uuid
 
 from .board import check_outputs
 from .contracts import validate
-from .flow import FINAL, QUALITY, require, steps_for
+from .flow import FINAL, QUALITY, ROOT, require, steps_for
 from .storage import checksum, now, read, source_digest
 
 
@@ -66,6 +66,36 @@ def next_step(run):
             return step
         if step["id"] == run["until"]:
             return None
+
+
+def handoff(run):
+    """Describe the next assignment from revalidated state. Never dispatch or authorize it."""
+    plan = {"run": run["id"], "sequence": run["sequence"], "status": run["status"],
+            "until": run["until"], "revision": run["revision"], "assignment": None}
+    step = next_step(run)
+    if not step or run["status"] != "active":
+        return plan
+    if step["status"] in ("running", "blocked", "failed"):
+        return dict(plan, attention=step["id"], reason=step.get("reason", step["status"]))
+    roles = {"idea": "sampler", "market": "sampler", "customer": "sampler", "competitors": "sampler",
+             "experiment": "sampler", "interface": "designer", "architecture": "planner", "plan": "planner",
+             "repro": "tester", "red": "tester", "implement": "maker", "ci": "maker", "test": "tester",
+             "review": "reviewer", "security": "reviewer", "pr": "releaser", "deploy": "releaser"}
+    key, skill = step["id"], step["skill"]
+    role = roles.get(key, "lead")
+    if (ROOT / "references/flows.json").is_file():
+        procedure = ROOT / "references/procedures" / skill / "procedure.md"
+        roles_dir = ROOT / "references/roles"
+        if not roles_dir.is_dir():
+            roles_dir = ROOT.parents[1] / "agents"
+    else:
+        procedure, roles_dir = ROOT / "skills" / skill / "SKILL.md", ROOT / "agents"
+    brief = roles_dir / f"{role}.md"
+    require(brief.is_file() and procedure.is_file(), "Missing assignment resources. Check the installation.")
+    plan["assignment"] = dict(step=key, status=step["status"], role=role, role_file=str(brief),
+                              procedure=str(procedure), independent=key == "review",
+                              report=f".ingenify/runs/{run['id']}/reports/{key}.json")
+    return plan
 
 
 def demand_confirmed(report, until=None):

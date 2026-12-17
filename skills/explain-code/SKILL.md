@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: explain-code
 description: "Explain the requested subsystem or diff without editing anything."
 ---

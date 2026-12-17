@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: memory
 description: "Recall valid project decisions and keep product, technical and operational evidence separate."
 ---

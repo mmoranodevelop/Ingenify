@@ -11,6 +11,7 @@ from runtime.storage import read
 MANIFESTS = ("plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json",
              ".antigravity-plugin/plugin.json", "gemini-extension.json")
 PUBLIC = {"ingenify", "ingenify-scale"}
+INTERNAL = 'metadata: {internal: "true"}'
 SUPPORT = {"start", "memory", "explain-code", "catch-up", "setup", "model-setup", "dashboard",
            "stacks", "plain-code", "design-contest", "split-work", "principles", "revise-skill"}
 ROLES = {"lead", "sampler", "designer", "planner", "maker", "reviewer", "tester", "releaser", "scale"}
@@ -74,10 +75,16 @@ def catalog(root):
 
 def validate_source(root):
     names = catalog(root)
-    require({p.parent.name for p in (root/"skills").glob("*/SKILL.md")} == names, "Unregistered or missing skill")
+    setup = root / "skills/setup-ingenify/SKILL.md"
+    require({p.parent.name for p in (root/"skills").glob("*/SKILL.md")} == names | {"setup-ingenify"},
+            "Unregistered or missing skill")
+    metadata(setup, "setup-ingenify")
+    require(INTERNAL not in setup.read_text(), "Setup must be discoverable")
     for name in sorted(names):
         directory = root / "skills" / name
         body = metadata(directory / "SKILL.md", name)
+        require((directory / "SKILL.md").read_text(encoding="utf-8").splitlines()[1] == INTERNAL,
+                f"Source procedure must stay internal: {name}")
         require((directory / "references/example.md").is_file(), f"Missing example for {name}")
         for ref in re.findall(r"`((?:templates|skills)/[a-z0-9_./-]+\.(?:md|json|py))`", body):
             require((root / ref).is_file(), f"Broken reference {name}: {ref}")

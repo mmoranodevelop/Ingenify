@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: multi-agent-code
 description: "Implement a validated task graph with isolated owners and integration checks."
 ---

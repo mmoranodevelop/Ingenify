@@ -1,48 +1,48 @@
-![Ingenify](assets/Ingenify-2160x720.png)
+![Ingenify](https://raw.githubusercontent.com/mmoranodevelop/Ingenify/main/assets/Ingenify-2160x720.png)
 
 # Ingenify
 
-**Build features, fix bugs, and know what the tests actually covered.**
+**Give your coding assistant an engineering workflow, from the first question to a verified release.**
 
-Ingenify is a free, open-source engineering toolkit for coding assistants. **Start from GitHub with no marketplace approval or Ingenify account.** Install two skills in your CLI, use the workflow in chat, or choose a native plugin for supported hosts.
+Describe a goal in your own language. Ingenify works out what to do next, coordinates the right specialists and keeps decisions and evidence in your project. You can investigate a bug, build a feature, compare architectures or test a product idea before writing code.
 
-For a bug fix, Ingenify starts by reproducing the failure. It checks the fix against the original case and records the results for that revision. If a relevant input changes, it flags the checks you need to repeat.
+> Two customers can reserve the last item at the same time. Find the cause, fix it and prove that only one reservation succeeds.
 
-[Install from GitHub](#install) · [Paste into any chat](docs/chat.md) · [Native plugins](#native-plugins) · [Run the demo](#run-the-demo)
+Ingenify starts with a reproduction, adds a regression test and checks the fix against the original failure. If the code changes after review, it reopens the checks that no longer cover the candidate. A different reviewer must clear it before release. You decide when to stop.
+
+[Install](#install) · [Native commands](#native-plugins) · [ChatGPT ZIP](#chatgpt) · [Any chat](docs/chat.md) · [Run the demo](#run-the-demo)
 
 ## Install
 
-**Prefer to ask your coding assistant?** If it has terminal access, paste this request into the client you want to use.
-
-> Install Ingenify from https://github.com/mmoranodevelop/Ingenify for this client without a marketplace. Review the installer and check for existing copies first. Use the supported user-level skills folder, verify both skills and tell me how to invoke them. Leave my project and other skills untouched. If this client cannot load skills, show me the chat workflow instead.
-
-### One setup for multiple CLIs
-
-Run these commands **outside your work project** with Git and Python 3.12+. The installer uses only the standard library. Review the [installer](scripts/install.py) before running it.
+Choose **one** method. With Node.js 22.20+ and npm, run the installer directly from [GitHub Releases](https://github.com/mmoranodevelop/Ingenify/releases). No catalog registration or Ingenify account is required.
 
 ```sh
-git clone --depth 1 https://github.com/mmoranodevelop/Ingenify.git
-python3 Ingenify/scripts/install.py
+npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz
 ```
 
-This installs **ingenify** and **ingenify-scale** in `~/.agents/skills` for compatible clients including Codex, Gemini CLI, GitHub Copilot CLI, Grok Build, Antigravity and OpenCode. One copy can serve several clients. On Windows, use `py -3.12` in place of `python3` if needed.
+Select your client, review the plan and confirm. Restart the client and ask **“Use Ingenify to review this diff without editing files.”** For an explicit target, append `--only codex`, `--only claude`, `--only grok`, `--only cursor`, `--only antigravity` or `--only gemini`. Use `--only portable` for other clients that load shared Agent Skills.
 
-| Your setup | What to do |
+The installer registers the complete plugin with the selected client. Its two entry points are **ingenify** for everyday work and **ingenify-scale** for comparing approaches or coordinating complex tasks. Both use the same project history. The nine specialist roles run as separate agents where supported and authorized. Other clients use the role instructions locally. Verification against a checkout needs Python 3.12+ and the project's tools.
+
+| Need | Choose |
 |---|---|
-| Claude Code | After cloning, use `python3 Ingenify/scripts/install.py --claude` for `~/.claude/skills`. |
-| One project only | Add `--project /path/to/project` to the install command. The skills will be visible in the project files. |
-| Another skills directory | Use `python3 Ingenify/scripts/install.py --dir /path/to/skills`. |
-| No Python or Git | [Download the source](https://github.com/mmoranodevelop/Ingenify/archive/refs/heads/main.zip), extract it and copy **both** folders inside `plugins/openai/skills/` to your client's skills folder. Keep the license. |
-| CLI with file access but no skills | Ask it to read `plugins/openai/skills/ingenify/SKILL.md` in the clone. Use `plugins/openai/` as the plugin root and your project as the working directory. |
-| Any text chat or model API | [Copy the short workflow](docs/chat.md) into a message. This provides guidance without installing software or running tests. |
+| Inspect, update or remove | [Installer commands](docs/portability.md#ingenify-installer) |
+| Use an existing plugin manager | [Codex](#codex) · [Claude Code](#claude-code) · [Other clients](#other-clients) |
+| Set up a team | [Managed workspaces](#chatgpt-workspaces) |
+| Install offline or for a single project | [Portable setup from a checkout](docs/portability.md#portable-skills) |
+| Work without a terminal | [ChatGPT](#chatgpt) or [a workflow to paste in chat](docs/chat.md) |
 
-Restart your client and look for both skills. Try **“Use Ingenify to review this diff without editing files.”** Select **ingenify-scale** to compare alternatives. The portable install includes procedures, templates and the local runtime. Native agent registration and rules depend on the plugin and host.
+### Guided setup through skills.sh
 
-Check an installer-managed copy with `python3 Ingenify/scripts/install.py status`. For [updates, removal and client paths](docs/portability.md#portable-skills), repeat the same destination options. Avoid activating duplicate copies in one client. Already have a native plugin? You can keep it.
+```sh
+npx skills add mmoranodevelop/Ingenify --skill setup-ingenify
+```
+
+Invoke **setup-ingenify** and ask it to set up Ingenify for your client. This installs a guide that helps you select, install and verify the full product. The [skills CLI](https://skills.sh/docs/cli) may count this step even if you stop there. The installer above works independently.
 
 ## Try a prompt
 
-> Two customers can reserve the last item at the same time. Find the cause without changing the code.
+> Review the reservation API for concurrency risks. Leave the code unchanged.
 
 Once you understand the failure, ask for a regression test and a fix. Use the same skills for everyday engineering work or to take a new product from an idea to its first release.
 
@@ -73,6 +73,23 @@ codex plugin list
 
 Look for `ingenify@ingenify-tools` marked `installed, enabled`. Open a new conversation and ask Ingenify to review a diff or compare two designs. See [updates and removal](docs/portability.md#update-or-remove-ingenify).
 
+### Claude Code
+
+Run one command in a terminal.
+
+```sh
+claude plugin install ingenify --marketplace mmoranodevelop/Ingenify
+```
+
+Or use these commands inside Claude Code.
+
+```text
+/plugin marketplace add mmoranodevelop/Ingenify
+/plugin install ingenify@ingenify-tools
+```
+
+Start a new session and use `/ingenify:ingenify` followed by your goal.
+
 ### ChatGPT
 
 1. [Download ingenify-openai.zip](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify-openai.zip) from the latest GitHub Release. Keep it zipped. GitHub's **Source code** downloads contain the entire repository.
@@ -89,21 +106,22 @@ Workspace administrators with import access can open **Admin Console → Plugins
 |---|---|
 | Source | `https://github.com/mmoranodevelop/Ingenify` |
 | Path | Leave empty. The catalog is at the repository root. |
-| Branch, tag or commit | Use `main` for daily sync or pin `v1.0.1` for a reviewed release. |
+| Branch, tag or commit | Use `main` for daily sync or pin `v1.1.0` for a reviewed release. |
 
 Authorize GitHub when prompted. Check **Import results**, then choose which members can install Ingenify. Review the repository before enabling sync, as future catalog additions can be imported automatically. See [OpenAI's workspace import guide](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github).
 
 ### Other clients
 
-Use the clone from [Install](#install). Run `cd Ingenify` and choose **one** client. Review the plugin before confirming installation.
+Clone with `git clone https://github.com/mmoranodevelop/Ingenify.git`, run `cd Ingenify` and choose **one** client. Review the plugin before confirming installation.
 
 | Client | Install |
 |---|---|
-| Claude Code | `claude plugin install ingenify --marketplace "$PWD"` |
+| Grok Build | `grok plugin install "$PWD/plugins/grok"` |
+| Gemini CLI | `gemini extensions install "$PWD/plugins/gemini"` |
 | Google Antigravity | `agy plugin install "$PWD/plugins/antigravity"` |
 | Cursor with the unified CLI | `cursor-agent plugin install "$PWD/plugins/cursor"` |
 
-For Grok Build, Gemini CLI, Git catalogs, removal and tested versions, see the [host guide](docs/portability.md). Keep your checkout in place when using a local catalog or linked plugin.
+For Git catalogs, removal and tested versions, see the [host guide](docs/portability.md). Keep your checkout in place when using a local catalog or linked plugin.
 
 Open a fresh conversation in your project and select **ingenify**. In Claude Code type `/ingenify:ingenify` followed by your goal. Use **ingenify-scale** to compare approaches or divide work across available agents with a shared budget. You can start safely with “Show me what Ingenify can do here without changing anything.”
 
@@ -121,7 +139,7 @@ See [how counts work](docs/adoption.md) for the public report and a local-only p
 
 ## Releases
 
-Each [GitHub release](https://github.com/mmoranodevelop/Ingenify/releases) includes a versioned ZIP for each client and [SHA-256 checksums](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/SHA256SUMS). The stable `ingenify-openai.zip` download is identical to the versioned OpenAI ZIP in that release.
+Each [GitHub release](https://github.com/mmoranodevelop/Ingenify/releases) from 1.1.0 includes the standalone installer, a versioned ZIP for each client and [SHA-256 checksums](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/SHA256SUMS). The stable `ingenify-openai.zip` download is identical to the versioned OpenAI ZIP in that release.
 
 GitHub Actions rebuilds and tests the bundles on pushes and pull requests. A matching release tag on a verified commit from `main` publishes the archives and checksums, then downloads and checks them again. Marketplace submissions are separate.
 

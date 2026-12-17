@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: split-work
 description: "Run independent task waves while respecting dependencies, resources and seat limits."
 ---

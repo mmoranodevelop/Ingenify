@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: competitor-analysis
 description: "Evaluate existing alternatives, substitutes and a defensible first product difference."
 ---

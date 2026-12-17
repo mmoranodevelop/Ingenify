@@ -6,6 +6,7 @@ Set IG to the installed plugin's `scripts/ingenify.py` path. Run from the target
 python3 "$IG" doctor
 python3 "$IG" run start new-project explore "Reduce waste at closing" --until experiment
 python3 "$IG" run status
+python3 "$IG" run next
 python3 "$IG" run pause
 python3 "$IG" run resume --until scope
 python3 "$IG" run block "Waiting for customer evidence"
@@ -19,6 +20,8 @@ python3 "$IG" run migrate
 These are independent examples. Start takes FLOW ROUTE GOAL and optional --until STEP and --pr. A request to ship through a PR uses --pr --until deploy. No remote PR is assumed. The default stop is security. Use migrate once on a 0.1.0 project, read the archived original and confirm the inferred route before resume. Archive a paused or completed cursor before switching goals. Use --expect SEQUENCE before a command if multiple editors have access. Inspect status again on conflicts. Status recomputes staleness without writing.
 
 ## Evidence
+
+Use `run next` to read the next assignment without changing state. It rechecks evidence, provides the installed procedure and role paths, the revision, sequence and report destination, and withholds assignments when the run is paused, cancelled, complete or needs intervention. A stale step needs new evidence. Role instructions in a client without native agents are local guidance. For an independent check use a different authorized reviewer. Only the lead can submit a report, for example `python3 "$IG" --expect 1 evidence idea .ingenify/runs/RUN_ID/reports/idea.json`.
 
 Use the next step from status. Read its procedure and produce a distinct UTF-8 JSON object at .ingenify/runs/RUN_ID/reports/STEP.json. Always include a nonempty summary plus the fields named below. Use strings, lists or objects for narrative fields. Include inputs as project-relative file paths for all artifacts that must remain unchanged. Never reuse a previous run's report. For a corrected decision invalidate that step and regenerate dependent proofs. Do not edit old proof snapshots.
 

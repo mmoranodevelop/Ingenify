@@ -2,6 +2,7 @@ import json
 import unittest
 
 from runtime.flow import FLOW_FILE, check_flows, steps_for, routes
+from runtime.state import handoff
 
 
 class FlowContracts(unittest.TestCase):
@@ -44,3 +45,13 @@ class FlowContracts(unittest.TestCase):
         next(s for s in self.steps if s["id"] == "test")["when"] = "needs_ui"
         with self.assertRaises(ValueError):
             check_flows(self.spec)
+
+    def test_assignment_review_and_blockers(self):
+        run = dict(id="sample", sequence=4, status="active", revision={}, until="review",
+                   steps=[dict(id="review", skill="independent-review", status="stale")])
+        plan = handoff(run)["assignment"]
+        self.assertEqual(plan["role"], "reviewer")
+        self.assertTrue(plan["independent"])
+        for status in ("blocked", "failed", "running", "passed"):
+            run["steps"][0]["status"] = status
+            self.assertIsNone(handoff(run)["assignment"])

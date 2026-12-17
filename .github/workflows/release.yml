@@ -88,12 +88,15 @@ jobs:
             jq -e '.isDraft == false' "$RUNNER_TEMP/existing.json"
           else
             cat > "$RUNNER_TEMP/notes.md" <<EOF
-          **Install without a marketplace** · [Portable skills and chat instructions]($GITHUB_SERVER_URL/$GH_REPO/blob/$tag/README.md#install)
+          **Install Ingenify** · Choose a client with the standalone installer (Node.js 22.20+).
 
-              git clone --depth 1 --branch "$tag" $GITHUB_SERVER_URL/$GH_REPO.git
-              python3 Ingenify/scripts/install.py
+              npx $url/ingenify.tgz
 
-          Add **--claude** for Claude Code. For updates from a pinned checkout, select the new reviewed tag first.
+          Append **--only claude** or **--only codex** to select a client. Use **doctor** to check your setup. [Other installation methods]($GITHUB_SERVER_URL/$GH_REPO/blob/$tag/README.md#install)
+
+          **Claude Code** · Run in a terminal.
+
+              claude plugin install ingenify --marketplace $GH_REPO
 
           **ChatGPT** · [Download the plugin ZIP]($url/ingenify-openai.zip) and import it from **Plugins → Add ZIP file** on ChatGPT web where available.
 
@@ -107,7 +110,7 @@ jobs:
           **Optional public feedback** · React here with 👍 for installed, 🚀 for a first task or ❤️ for repeat use. Reactions are linked to your GitHub profile. [How we count]($GITHUB_SERVER_URL/$GH_REPO/blob/$tag/docs/adoption.md)
           EOF
             gh release create "$tag" --verify-tag --title "Ingenify $version" \
-              --notes-file "$RUNNER_TEMP/notes.md" ingenify-*.zip SHA256SUMS
+              --notes-file "$RUNNER_TEMP/notes.md" ingenify-*.zip ingenify.tgz SHA256SUMS
           fi
           downloaded="$(mktemp -d)"
           gh release download "$tag" --dir "$downloaded"

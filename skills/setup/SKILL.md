@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: setup
 description: "Plan confirmed workers within the task's budget and host capabilities."
 ---

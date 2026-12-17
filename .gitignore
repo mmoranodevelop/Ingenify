@@ -4,6 +4,7 @@
 .ingenify/
 /dist/
 /build/
+/ingenify-*.tgz
 
 # Workstation and development dependencies
 .DS_Store

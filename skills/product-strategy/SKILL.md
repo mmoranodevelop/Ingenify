@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: product-strategy
 description: "Define one buyer, value proposition and initial acquisition channel."
 ---

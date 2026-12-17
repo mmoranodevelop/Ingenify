@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: plain-code
 description: Remove narrating comments, needless abstractions, dead code, and boilerplate from a diff or from files you name. Use when the user asks to make generated code plain.
 ---

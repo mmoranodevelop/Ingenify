@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: stacks
 description: "Choose compatible stack cards per layer and retain verified project conventions."
 ---

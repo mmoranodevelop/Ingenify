@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: security-check
 description: "Review applicable defensive controls, sensitive data boundaries and recovery evidence."
 ---

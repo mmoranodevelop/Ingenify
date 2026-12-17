@@ -8,7 +8,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from check_plugin import MANIFESTS, PUBLIC, ROLES, catalog, metadata, validate_manifest, validate_source
+from check_plugin import INTERNAL, MANIFESTS, PUBLIC, ROLES, catalog, metadata, validate_manifest, validate_source
 from runtime.flow import ROOT, check_flows, require
 from runtime.storage import atomic, checksum, read
 
@@ -60,9 +60,9 @@ def inventory(root, host):
     for name in HOSTS[host]:
         files[name] = "manifests/" + name if name in MANIFESTS or name == "GEMINI.md" else name
     files["README.md"] = "docs/install.md"
-    if host not in ("openai", "gemini"):
-        for role in ROLES:
-            files[f"agents/{role}.md"] = f"agents/{role}.md"
+    roles = CORE + "references/roles" if host in ("openai", "gemini") else "agents"
+    for role in ROLES:
+        files[f"{roles}/{role}.md"] = f"agents/{role}.md"
     for src in SUPPORT_FILES:
         files[CORE + src] = src
     for name in catalog(root):
@@ -80,6 +80,9 @@ def content(root, src, destinations, host):
     if path.suffix != ".md":
         return path.read_bytes()
     text = path.read_text(encoding="utf-8")
+    # skills.sh follows the Claude catalog too. Other host copies are outside discovery.
+    if host != "claude" and src.startswith("skills/") and src.endswith("/SKILL.md"):
+        text = text.replace(INTERNAL + "\n", "", 1)
     if src == "docs/install.md":
         text = text.replace("<!-- install -->", INSTALL[host]).replace("](../", "](")
     if src == "skills/ingenify/SKILL.md":

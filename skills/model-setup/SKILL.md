@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: model-setup
 description: "Select available worker models for this project only."
 ---

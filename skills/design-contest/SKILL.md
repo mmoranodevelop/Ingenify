@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: design-contest
 description: "Compare isolated designs against shared criteria and select one accountable owner."
 ---

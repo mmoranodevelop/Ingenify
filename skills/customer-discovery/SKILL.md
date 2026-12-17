@@ -1,4 +1,5 @@
 ---
+metadata: {internal: "true"}
 name: customer-discovery
 description: "Turn a customer problem into a testable interview and observation plan."
 ---

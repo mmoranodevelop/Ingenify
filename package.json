@@ -1,0 +1,46 @@
+{
+  "name": "ingenify",
+  "version": "1.1.0",
+  "description": "Install and verify Ingenify, an engineering workflow for AI coding assistants with specialist roles, project memory and release checks.",
+  "license": "MIT",
+  "author": "Manuel Morano",
+  "homepage": "https://github.com/mmoranodevelop/Ingenify",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mmoranodevelop/Ingenify.git"
+  },
+  "bugs": "https://github.com/mmoranodevelop/Ingenify/issues",
+  "keywords": [
+    "ai",
+    "coding-agents",
+    "codex",
+    "claude-code",
+    "developer-tools",
+    "software-engineering",
+    "code-review"
+  ],
+  "bin": {
+    "ingenify": "cli/ingenify.mjs"
+  },
+  "files": [
+    "cli/*.mjs",
+    "plugins/",
+    ".agents/plugins/marketplace.json",
+    ".claude-plugin/marketplace.json",
+    "NOTICE",
+    "PRIVACY.md",
+    "docs/portability.md",
+    "docs/chat.md",
+    "docs/adoption.md"
+  ],
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "test": "node --test tests/cli.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
