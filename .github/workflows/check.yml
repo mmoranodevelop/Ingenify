@@ -53,9 +53,11 @@ jobs:
         run: |
           node --test tests/cli.test.mjs
           test "$(npx --offline --yes "file:$PWD/build/release/ingenify.tgz" --version)" = "$(node -p 'require("./package.json").version')"
-          npx --yes skills@1.11.0 add . --list > "$RUNNER_TEMP/skills.txt"
-          grep -F 'Found 1 skill' "$RUNNER_TEMP/skills.txt" | grep -v 'skills'
-          grep -F 'setup-ingenify' "$RUNNER_TEMP/skills.txt"
+          mkdir -p "$RUNNER_TEMP/skills-test"
+          cd "$RUNNER_TEMP/skills-test"
+          npx --yes skills@1.11.0 add "$GITHUB_WORKSPACE" --skill '*' --agent codex --copy --yes --json
+          test "$(find .agents/skills -name SKILL.md)" = ".agents/skills/setup-ingenify/SKILL.md"
+          cmp .agents/skills/setup-ingenify/SKILL.md "$GITHUB_WORKSPACE/skills/setup-ingenify/SKILL.md"
       - name: Check schemas and YAML
         run: |
           python3 -m pip install 'jsonschema>=4.22,<5' 'PyYAML>=6,<7'
