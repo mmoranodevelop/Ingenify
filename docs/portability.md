@@ -2,6 +2,35 @@
 
 Ingenify has two entry points, **ingenify** for product and engineering work and **ingenify-scale** for comparing options or coordinating tasks. Replies follow the user's language. The host controls file access, subagents, network access and command execution.
 
+## Portable skills
+
+Start with the [GitHub quick start](../README.md#install). The two skills are independent of any model API. Discovery, available tools and credentials belong to the client. The installer uses the same packaging code as the six hosts and takes its input from the local checkout. No provider login, package registry, background process or marketplace is involved in this step.
+
+| Client documentation | Destination under your home folder | Option |
+|---|---|---|
+| [Codex](https://developers.openai.com/codex/skills/), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) | `.agents/skills` | Default |
+| [Grok Build](https://docs.grok.com/build/agents-window/skills), [Antigravity](https://antigravity.google/docs/skills/), [OpenCode](https://opencode.ai/docs/skills/) | `.agents/skills` | Default |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills` | `--claude` |
+| [Cursor](https://cursor.com/docs/skills) clients using the Cursor-specific path | `.cursor/skills` | `--dir "$HOME/.cursor/skills"` |
+
+Use the default once for shared user-level discovery. For a project, pass `--project /existing/project` (optionally with `--claude`). Check project support and trust settings in that client's documentation. Grok CLI and the Agents Window have different project search paths. Remote hosts need files in their own environment. For custom paths choose a real directory named `skills`, with no symlink in the path. Review project-level files before committing them.
+
+### Maintain a portable install
+
+From the clone, repeat your original location options after each command. For example, use `python3 scripts/install.py status --claude` for Claude Code. The following example is for the default destination.
+
+```sh
+python3 scripts/install.py status
+git pull --ff-only
+python3 scripts/install.py update
+```
+
+Inspect the upstream changes before running the updater. Use `python3 scripts/install.py remove` to uninstall. Status verifies the two managed trees against local checksums. It cannot verify that a client loaded them. The installer refuses unmanaged copies, partial installs, links and edited trees. Back up affected folders and move them aside before reinstalling. If interrupted, inspect any retained backups and confirm no install is active before clearing a leftover `.ingenify-install.lock` directory. Project history stays in place.
+
+For manual installation use the [complete pair](../plugins/openai/skills) from one trusted revision. Keep both folders side by side under `skills/` and include the [license](../LICENSE). The top-level source `skills/` contains internal authoring files and lacks the packaged runtime. Update manual copies together and remove them manually. No Python is needed for chat or prompt-only use. For clients without skill discovery, follow the [plain text and file instructions](chat.md).
+
+On 17 December 2026, temporary user profiles exposed both portable skills through Codex CLI 0.147.0 (`skills/list`), Grok 2.0.15 and the unified `cursor-agent` (`inspect --json`). The latter two used the same implementation. The other portable paths above are based on client documentation. Native plugin checks are listed separately below.
+
 ## Install from a trusted checkout
 
 The checkout already contains complete plugins in `plugins/<host>/`. The catalog files at the root make only the intended host variant discoverable. Each distribution offers two public skills. You need Python 3.12+ to run local workflow commands or rebuild a bundle.

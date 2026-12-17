@@ -90,7 +90,8 @@ def validate_source(root):
     manifests = [validate_manifest(root / "manifests" / f) for f in MANIFESTS]
     for key in ("version", "description"):
         require(len({m[key] for m in manifests}) == 1, f"Manifest {key} mismatch")
-    for doc in ("README.md", "docs/install.md", "docs/reference.md", "docs/portability.md", "CHANGELOG.md",
+    for doc in ("README.md", "docs/install.md", "docs/reference.md", "docs/portability.md",
+                "docs/adoption.md", "docs/chat.md", "CHANGELOG.md",
                 "SECURITY.md", "PRIVACY.md"):
         path = root / doc
         for ref in re.findall(r"\]\(([^):#\s]+)(?:#[^)]*)?\)", path.read_text(encoding="utf-8")):

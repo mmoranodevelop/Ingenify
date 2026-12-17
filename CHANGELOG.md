@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Install both portable skills from GitHub without a marketplace. Check integrity, update or remove the pair in a shared, Claude, project or custom directory.
+- Add a [copyable workflow](docs/chat.md) for assistants without a skill loader.
+- Separate [GitHub adoption signals](docs/adoption.md) from read-only counts of saved local workflows. No background telemetry.
+
 ## 1.0.1 · 17 December 2026
 
 - Install from the public GitHub catalog in Codex, import a ZIP in ChatGPT or sync the catalog in a managed workspace.

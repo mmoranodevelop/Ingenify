@@ -4,11 +4,41 @@
 
 **Build features, fix bugs, and know what the tests actually covered.**
 
-Ingenify gives developers engineering skills for new and existing codebases. Ask it to trace a bug, compare architectures, or review a pull request. On supported platforms, specialized agents can split the work and review the result independently.
+Ingenify is a free, open-source engineering toolkit for coding assistants. **Start from GitHub with no marketplace approval or Ingenify account.** Install two skills in your CLI, use the workflow in chat, or choose a native plugin for supported hosts.
 
 For a bug fix, Ingenify starts by reproducing the failure. It checks the fix against the original case and records the results for that revision. If a relevant input changes, it flags the checks you need to repeat.
 
-[Install in Codex](#codex) · [Download for ChatGPT](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify-openai.zip) · [Set up a workspace](#chatgpt-workspaces) · [Other clients](#other-clients) · [Run the demo](#run-the-demo)
+[Install from GitHub](#install) · [Paste into any chat](docs/chat.md) · [Native plugins](#native-plugins) · [Run the demo](#run-the-demo)
+
+## Install
+
+**Prefer to ask your coding assistant?** If it has terminal access, paste this request into the client you want to use.
+
+> Install Ingenify from https://github.com/mmoranodevelop/Ingenify for this client without a marketplace. Review the installer and check for existing copies first. Use the supported user-level skills folder, verify both skills and tell me how to invoke them. Leave my project and other skills untouched. If this client cannot load skills, show me the chat workflow instead.
+
+### One setup for multiple CLIs
+
+Run these commands **outside your work project** with Git and Python 3.12+. The installer uses only the standard library. Review the [installer](scripts/install.py) before running it.
+
+```sh
+git clone --depth 1 https://github.com/mmoranodevelop/Ingenify.git
+python3 Ingenify/scripts/install.py
+```
+
+This installs **ingenify** and **ingenify-scale** in `~/.agents/skills` for compatible clients including Codex, Gemini CLI, GitHub Copilot CLI, Grok Build, Antigravity and OpenCode. One copy can serve several clients. On Windows, use `py -3.12` in place of `python3` if needed.
+
+| Your setup | What to do |
+|---|---|
+| Claude Code | After cloning, use `python3 Ingenify/scripts/install.py --claude` for `~/.claude/skills`. |
+| One project only | Add `--project /path/to/project` to the install command. The skills will be visible in the project files. |
+| Another skills directory | Use `python3 Ingenify/scripts/install.py --dir /path/to/skills`. |
+| No Python or Git | [Download the source](https://github.com/mmoranodevelop/Ingenify/archive/refs/heads/main.zip), extract it and copy **both** folders inside `plugins/openai/skills/` to your client's skills folder. Keep the license. |
+| CLI with file access but no skills | Ask it to read `plugins/openai/skills/ingenify/SKILL.md` in the clone. Use `plugins/openai/` as the plugin root and your project as the working directory. |
+| Any text chat or model API | [Copy the short workflow](docs/chat.md) into a message. This provides guidance without installing software or running tests. |
+
+Restart your client and look for both skills. Try **“Use Ingenify to review this diff without editing files.”** Select **ingenify-scale** to compare alternatives. The portable install includes procedures, templates and the local runtime. Native agent registration and rules depend on the plugin and host.
+
+Check an installer-managed copy with `python3 Ingenify/scripts/install.py status`. For [updates, removal and client paths](docs/portability.md#portable-skills), repeat the same destination options. Avoid activating duplicate copies in one client. Already have a native plugin? You can keep it.
 
 ## Try a prompt
 
@@ -27,9 +57,9 @@ Once you understand the failure, ask for a regression test and a fix. Use the sa
 
 You control where work stops. Ask for an investigation to stay read-only. Ask Ingenify to resume a project to pick up from its last verified step.
 
-## Install
+## Native plugins
 
-Ingenify is free and open source. Choose one installation method below. The GitHub catalog and release ZIP work independently of the public OpenAI directory.
+Choose one of these alternatives if you prefer the host's plugin manager, specialized agents where supported, or a managed workspace. GitHub hosts the source, catalogs and release files.
 
 ### Codex
 
@@ -65,14 +95,7 @@ Authorize GitHub when prompted. Check **Import results**, then choose which memb
 
 ### Other clients
 
-Clone the repository for the local installers below.
-
-```sh
-git clone https://github.com/mmoranodevelop/Ingenify.git
-cd Ingenify
-```
-
-Choose **one** client. Run its commands from the repository root and review the plugin before confirming installation.
+Use the clone from [Install](#install). Run `cd Ingenify` and choose **one** client. Review the plugin before confirming installation.
 
 | Client | Install |
 |---|---|
@@ -89,6 +112,12 @@ Open a fresh conversation in your project and select **ingenify**. In Claude Cod
 - **Your data.** Discovery works in chat. Ingenify requires no separate account or backend. Your AI host and tools process the context you share. See [privacy](PRIVACY.md).
 - **Your project.** Local verification needs a writable project, Python 3.12+ and your own build tools. Decisions and evidence live in `.ingenify/`. Keep it private. Changing relevant inputs reopens checks.
 - **Your release.** Review commands before execution. An independent reviewer must clear the candidate. Production needs explicit approval for that artifact and target. A successful staging check establishes staging readiness only.
+
+## Help us measure adoption
+
+The installer and runtime send no usage events. If you want to share a public signal, react on the [release you tried](https://github.com/mmoranodevelop/Ingenify/releases/latest). Use 👍 after installation, 🚀 after your first real task and ❤️ if you came back for another task. Reactions are optional, linked to your GitHub profile and removable. Skip them to keep your use private.
+
+See [how counts work](docs/adoption.md) for the public report and a local-only project summary. A star helps others find Ingenify.
 
 ## Releases
 
