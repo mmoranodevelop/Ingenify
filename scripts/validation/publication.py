@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from package import build, sync
+from package import HOSTS, build, sync
 from runtime.flow import require
 from runtime.storage import checksum, read
 
@@ -118,10 +118,25 @@ def archives(folder):
     print(f"Verified {len(lines)} archives, unpacked trees and catalogs against a fresh build")
 
 
+def stage_release(folder, target):
+    """Copy only checked ZIPs to a fresh release directory, including a stable OpenAI URL."""
+    version = read(ROOT / "manifests/plugin.json")["version"]
+    names = [f"ingenify-{host}-{version}.zip" for host in HOSTS]
+    lines = sorted(f"{checksum(folder / name)}  {name}" for name in names)
+    require((folder / "SHA256SUMS").read_text().splitlines() == lines, "Release checksums differ")
+    target.mkdir(parents=True, exist_ok=False)
+    for name in names:
+        (target / name).write_bytes((folder / name).read_bytes())
+    alias = target / "ingenify-openai.zip"
+    alias.write_bytes((target / f"ingenify-openai-{version}.zip").read_bytes())
+    lines.append(f"{checksum(alias)}  {alias.name}")
+    (target / "SHA256SUMS").write_text("\n".join(sorted(lines)) + "\n", encoding="ascii")
+
+
 def preflight():
     require(not git("status", "--porcelain", "--untracked-files=all"), "Commit the reviewed candidate first")
     homepage = read(ROOT / "manifests/plugin.json")["homepage"]
-    for part in ("", "/blob/main/PRIVACY.md", "/blob/main/SECURITY.md", "/issues"):
+    for part in ("", "/blob/main/PRIVACY.md", "/blob/main/SECURITY.md", "/blob/main/LICENSE", "/issues"):
         url = homepage + part
         # No auth, cookies, user curl settings or redirects to sign-in pages.
         status = subprocess.check_output(["curl", "-q", "--proto", "=https", "--max-time", "20",
@@ -133,6 +148,7 @@ def preflight():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dist", type=Path, default=ROOT / "dist")
+    parser.add_argument("--stage-release", type=Path, help="Stage verified assets in a new directory")
     parser.add_argument("--public", action="store_true", help="Also require a clean checkout and reachable public URLs")
     args = parser.parse_args()
     try:
@@ -142,5 +158,7 @@ if __name__ == "__main__":
         history()
         if args.public:
             preflight()
+        if args.stage_release:
+            stage_release(args.dist, args.stage_release)
     except (ValueError, OSError, subprocess.SubprocessError, zipfile.BadZipFile) as exc:
         sys.exit(str(exc))

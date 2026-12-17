@@ -27,7 +27,19 @@ With repository access you can use the Claude Code command `/plugin install inge
 | `.agents/plugins/marketplace.json` | `./plugins/openai` |
 | `.cursor-plugin/marketplace.json` | `plugins/cursor` |
 
-For Antigravity, use the local checkout command above. Support for selecting a remote subdirectory during partner review remains unconfirmed. The OpenAI directory takes the ZIP with `plugin.json` at its root. The Codex catalog is separate from that upload.
+For Antigravity, use the local checkout command above. Support for selecting a remote subdirectory during partner review remains unconfirmed.
+
+## ChatGPT and managed workspaces
+
+The [installation guide](../README.md#install) covers ChatGPT web and workspace import. The OpenAI ZIP has `plugin.json` at its root and two skills. It includes local utilities and no remote MCP server. [OpenAI limits public skills-only submissions to selected publishers](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt). Ingenify distributes through GitHub. Installing a catalog or importing a ZIP does not publish a public OpenAI listing.
+
+For workspace import use the repository URL with an empty Path. The root catalog already points to `./plugins/openai`. Choose a tag or commit to freeze the code, or a branch to follow updates. Check the import report and roles before inviting members. See [marketplace sync](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github).
+
+## Update or remove Ingenify
+
+- **Codex Git catalog.** Run `codex plugin marketplace upgrade ingenify-tools` to refresh the catalog and `codex plugin list` to check the installed version. To reinstall, run `codex plugin remove ingenify@ingenify-tools` followed by `codex plugin add ingenify@ingenify-tools`. To stop using the catalog, remove the plugin first, then run `codex plugin marketplace remove ingenify-tools`.
+- **Personal ChatGPT imports.** Import the current [OpenAI release ZIP](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify-openai.zip) manually. Review the installed version and use the plugin menu to remove an obsolete copy.
+- **Managed workspace.** Administrators can check the daily sync or select **Sync now** for a GitHub catalog. Move pinned versions explicitly. For a manually uploaded plugin use **Upload new version** where available.
 
 ## First use
 
@@ -43,7 +55,7 @@ All six bundles were generated twice, checked for matching bytes and exercised w
 
 | Target | Observed in a disposable profile | Remaining coverage |
 |---|---|---|
-| OpenAI | Agent Plugins schema, Codex CLI 0.147.0 catalog, install, list, remove and reinstall from synthetic 0.9.9 to 1.0.0 | ChatGPT, remote refresh, desktop classification and directory review |
+| OpenAI | Agent Plugins schema, Codex CLI 0.147.0 catalog, install, list, remove and reinstall from synthetic 0.9.9 to 1.0.1 | ChatGPT web import, managed workspace sync, remote refresh and public directory eligibility |
 | Claude | Claude Code 2.1.346 strict directory and catalog checks, install, list, update from synthetic 0.9.9 and uninstall | Hosted Claude, remote catalog and directory review |
 | Google | Antigravity 1.5.32 strict validation, two skills, nine agents, one rule, install, list and uninstall | Desktop use, remote upgrades and marketplace review |
 | Cursor | Root marketplace discovery, Cursor-only validation, installation, details, update command and uninstall with `cursor-agent` reporting Grok 2.0.15 unified | Independent IDE activation, remote updates and listing |
@@ -56,9 +68,9 @@ The native demo uses temporary staging. The Docker case uses an isolated contain
 
 Edit the source material in `skills/`, `agents/`, `scripts/`, `templates/` and `manifests/`. The Git snapshots and three catalog files are generated. Keep manual changes out of those paths. Run `python3 -B scripts/package.py --sync` and review the generated changes together with the source. It replaces generated files, prunes obsolete clean tracked files and refuses to delete unexpected local files.
 
-- **Branch pushes and pull requests** run [Check Ingenify](../.github/workflows/check.yml) with read-only repository permissions. The build produces `ingenify-packages` with six ZIPs and checksums, and `ingenify-git` with the catalog tree and a patch. Branch builds report outdated snapshots. Pull requests fail if the checked-in catalogs or plugin directories differ from a fresh build. Run `python3 -B scripts/package.py --sync` and commit the reviewed changes to the PR branch.
+- **Branch pushes and pull requests** run [Check Ingenify](../.github/workflows/check.yml) with read-only repository permissions. The build produces `ingenify-packages` with six versioned ZIPs, the stable OpenAI copy and checksums, and `ingenify-git` with the catalog tree and a patch. Branch builds report outdated snapshots. Pull requests fail if the checked-in catalogs or plugin directories differ from a fresh build. Run `python3 -B scripts/package.py --sync` and commit the reviewed changes to the PR branch.
 - **Run [Release](../.github/workflows/release.yml) on main** to generate a review branch if the snapshots have changed. Open the comparison link in the job summary, review and merge before tagging. With no drift the job creates no branch.
-- **Push a version tag** such as `v1.0.0` on a reviewed commit from main. The workflow verifies the tag against the manifest versions, requires matching snapshots and creates a draft GitHub Release from the verified archives. Publishing and marketplace submission are separate owner actions.
+- **Push a version tag** such as `v1.0.1` on a reviewed commit from main to **publish immediately after verification**. The workflow checks the tag against the manifests, requires matching snapshots and publishes the tested archives with `SHA256SUMS`. It downloads the public release assets again and compares them byte for byte. A retry checks an existing publication without overwriting it. Inspect any existing draft manually. Marketplace submission is a separate action.
 
 ## Reproduce the checks
 

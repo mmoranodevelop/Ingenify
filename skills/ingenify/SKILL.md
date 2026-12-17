@@ -10,12 +10,19 @@ Answer in the user's language. Resolve plugin paths from the installation and pr
 ## Choose a finish line
 
 - For help, onboarding or an invocation without a goal, explain what is possible here and offer one relevant example. “Which assumption should I test first?” needs only chat. “Verify the reservation bug” needs a project. Stop without running commands, creating files or resuming work.
-- Read `skills/start/SKILL.md` to route the current goal. Respect read-only requests even if an older run is active. For alternatives or parallel work use `skills/ingenify-scale/SKILL.md`.
-- Follow `skills/principles/SKILL.md` and relevant project decisions. Say what will be delivered and how to recognize success.
+- Route the current request before inspecting any previous work. Use `skills/start/SKILL.md` and `skills/principles/SKILL.md` when available. Resolve paths beginning with `skills/` from the installed plugin root and local references from their containing document. Never substitute project files for plugin instructions.
+- For comparisons or requested parallel work, consult `skills/ingenify-scale/SKILL.md` if available. Otherwise compare the alternatives in chat against the same criteria, state assumptions and recommend an option.
+
+## Read-only work and chat
+
+- For review, explanation, investigation, planning or status alone, use the supplied context and available read-only evidence. Never initialize, resume, archive or modify a run. Rank review findings by severity, identify the affected behavior and give a concrete test.
+- Without project access, work from pasted code, examples and constraints. For a bug, show the triggering input, expected and actual behavior, a proposed regression test and the smallest fix. Distinguish proposed checks from observed results.
+- For a product idea, define a testable assumption, an experiment, a decision threshold and a time limit. Do not invent demand or results.
+- Finish these requests in chat. Ask only for essential missing context. Never simulate execution, persistence or a reviewer.
 
 ## Work within available capabilities
 
-In chat, provide the requested analysis or design directly. Separate observations, sources and assumptions. End with a decision, the smallest useful next experiment and open questions. Never simulate execution, persistence or a reviewer.
+Continue to local execution only for requested project work with the necessary capabilities and authorization. Follow relevant project decisions. State what will be delivered and how to recognize success.
 
 With a writable project and Python 3.12+, set IG to the absolute path of `scripts/ingenify.py`. From the project root run `python3 "$IG" doctor`. If a run exists, inspect `python3 "$IG" run status` before any write. Read `skills/memory/SKILL.md` for decisions. Only the lead owns state. Use the CLI for every transition.
 

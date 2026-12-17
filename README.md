@@ -8,7 +8,7 @@ Ingenify gives developers engineering skills for new and existing codebases. Ask
 
 For a bug fix, Ingenify starts by reproducing the failure. It checks the fix against the original case and records the results for that revision. If a relevant input changes, it flags the checks you need to repeat.
 
-[Install](#install) · [Try a prompt](#try-a-prompt) · [Run the demo](#run-the-demo) · [Host compatibility](docs/portability.md) · [MIT license](LICENSE)
+[Install in Codex](#codex) · [Download for ChatGPT](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify-openai.zip) · [Set up a workspace](#chatgpt-workspaces) · [Other clients](#other-clients) · [Run the demo](#run-the-demo)
 
 ## Try a prompt
 
@@ -29,7 +29,43 @@ You control where work stops. Ask for an investigation to stay read-only. Ask In
 
 ## Install
 
-**1.0.0 release candidate.** One repository contains ready-to-install plugins for six clients. You can try Ingenify directly from a trusted checkout. Choose the client you use below.
+Ingenify is free and open source. Choose one installation method below. The GitHub catalog and release ZIP work independently of the public OpenAI directory.
+
+### Codex
+
+Run these commands in a terminal with the Codex CLI installed. No manual clone is needed.
+
+```sh
+codex plugin marketplace add mmoranodevelop/Ingenify
+codex plugin add ingenify@ingenify-tools
+codex plugin list
+```
+
+Look for `ingenify@ingenify-tools` marked `installed, enabled`. Open a new conversation and ask Ingenify to review a diff or compare two designs. See [updates and removal](docs/portability.md#update-or-remove-ingenify).
+
+### ChatGPT
+
+1. [Download ingenify-openai.zip](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify-openai.zip) from the latest GitHub Release. Keep it zipped. GitHub's **Source code** downloads contain the entire repository.
+2. On ChatGPT web, open **Plugins → Add ZIP file** and select the downloaded ZIP. Availability depends on your account and workspace permissions.
+3. Open a new chat, select Ingenify and try “Compare two ways to reserve the last item in stock. Keep the comparison in chat.”
+
+A personal import is a copy. To update it, download the latest ZIP and import the new version. Chat can review pasted code and plan work. Running tests against your local checkout requires a host with project and terminal access. [OpenAI's plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) explains availability.
+
+### ChatGPT workspaces
+
+Workspace administrators with import access can open **Admin Console → Plugins → Add → Import marketplace** and enter the following settings.
+
+| Field | Value |
+|---|---|
+| Source | `https://github.com/mmoranodevelop/Ingenify` |
+| Path | Leave empty. The catalog is at the repository root. |
+| Branch, tag or commit | Use `main` for daily sync or pin `v1.0.1` for a reviewed release. |
+
+Authorize GitHub when prompted. Check **Import results**, then choose which members can install Ingenify. Review the repository before enabling sync, as future catalog additions can be imported automatically. See [OpenAI's workspace import guide](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github).
+
+### Other clients
+
+Clone the repository for the local installers below.
 
 ```sh
 git clone https://github.com/mmoranodevelop/Ingenify.git
@@ -41,7 +77,6 @@ Choose **one** client. Run its commands from the repository root and review the 
 | Client | Install |
 |---|---|
 | Claude Code | `claude plugin install ingenify --marketplace "$PWD"` |
-| OpenAI Codex | `codex plugin marketplace add "$PWD"` then `codex plugin add ingenify@ingenify-tools` |
 | Google Antigravity | `agy plugin install "$PWD/plugins/antigravity"` |
 | Cursor with the unified CLI | `cursor-agent plugin install "$PWD/plugins/cursor"` |
 
@@ -57,7 +92,9 @@ Open a fresh conversation in your project and select **ingenify**. In Claude Cod
 
 ## Releases
 
-Each folder under `plugins/` is generated from shared sources. GitHub Actions rebuilds and checks the bundles on every branch push and pull request. A matching version tag prepares a draft release with the OpenAI ZIP, the other host archives and SHA-256 checksums. The maintainer reviews the draft and submits each listing separately.
+Each [GitHub release](https://github.com/mmoranodevelop/Ingenify/releases) includes a versioned ZIP for each client and [SHA-256 checksums](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/SHA256SUMS). The stable `ingenify-openai.zip` download is identical to the versioned OpenAI ZIP in that release.
+
+GitHub Actions rebuilds and tests the bundles on pushes and pull requests. A matching release tag on a verified commit from `main` publishes the archives and checksums, then downloads and checks them again. Marketplace submissions are separate.
 
 For contributors, edit the shared sources and run `python3 -B scripts/package.py --sync` to refresh the Git catalogs and plugin directories. See [how releases work](docs/portability.md#build-and-release).
 

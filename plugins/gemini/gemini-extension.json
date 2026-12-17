@@ -1,6 +1,6 @@
 {
   "name": "ingenify",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Engineering skills for building features, debugging, and code review, with specialized agents on supported platforms.",
   "contextFileName": "GEMINI.md"
 }

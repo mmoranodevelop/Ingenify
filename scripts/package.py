@@ -23,9 +23,12 @@ HOSTS = {
 }
 CORE = "skills/ingenify/"
 INSTALL = {
-    "openai": "Choose Ingenify in the plugin picker. For Codex, add the repository "
-              "catalog with `codex plugin marketplace add /path/to/Ingenify`, then run "
-              "`codex plugin add ingenify@ingenify-tools`. The catalog is separate from the directory ZIP.",
+    "openai": "In Codex, run `codex plugin marketplace add mmoranodevelop/Ingenify` and then "
+              "`codex plugin add ingenify@ingenify-tools`. Check `codex plugin list`.\n\n"
+              "On ChatGPT web, open **Plugins → Add ZIP file** where available and select "
+              "[the release ZIP](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify-openai.zip). "
+              "Personal copies need manual updates. Workspace administrators can "
+              "[import the GitHub catalog](https://github.com/mmoranodevelop/Ingenify#chatgpt-workspaces).",
     "claude": "With access to the repository, use `/plugin install ingenify --marketplace mmoranodevelop/Ingenify` "
               "in Claude Code. For a single session, run `claude --plugin-dir /path/to/Ingenify/plugins/claude` from your project. "
               "Try `/ingenify:ingenify` or `/ingenify:ingenify-scale`.",

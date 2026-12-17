@@ -8,7 +8,9 @@ For a bug fix, Ingenify starts by reproducing the failure. It checks the fix aga
 
 ## Get started
 
-Choose Ingenify in the plugin picker. For Codex, add the repository catalog with `codex plugin marketplace add /path/to/Ingenify`, then run `codex plugin add ingenify@ingenify-tools`. The catalog is separate from the directory ZIP.
+In Codex, run `codex plugin marketplace add mmoranodevelop/Ingenify` and then `codex plugin add ingenify@ingenify-tools`. Check `codex plugin list`.
+
+On ChatGPT web, open **Plugins → Add ZIP file** where available and select [the release ZIP](https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify-openai.zip). Personal copies need manual updates. Workspace administrators can [import the GitHub catalog](https://github.com/mmoranodevelop/Ingenify#chatgpt-workspaces).
 
 Open a new conversation in your project and choose a skill. Ask in your own language.
 

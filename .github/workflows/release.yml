@@ -56,7 +56,7 @@ jobs:
           git push origin "HEAD:refs/heads/$branch"
           echo "[Review the generated files and open a draft PR]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
 
-  draft:
+  publish:
     needs: verify
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
@@ -68,16 +68,40 @@ jobs:
         with:
           name: ingenify-packages
           path: packages
-      - name: Attach the verified archives to a draft GitHub Release
+      - name: Publish verified archives and check downloaded release assets
         working-directory: packages
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          test -s "ingenify-openai-$version.zip"
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          version="${tag#v}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          cmp "ingenify-openai-$version.zip" ingenify-openai.zip
           sha256sum --strict -c SHA256SUMS
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes \
-            --title "Ingenify $version" ingenify-*.zip SHA256SUMS
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          url="$GITHUB_SERVER_URL/$GH_REPO/releases/download/$tag"
+          if gh release view "$tag" --json isDraft > "$RUNNER_TEMP/existing.json" 2>/dev/null; then
+            # A retry may verify an existing publication but must never replace it or publish a manual draft.
+            jq -e '.isDraft == false' "$RUNNER_TEMP/existing.json"
+          else
+            cat > "$RUNNER_TEMP/notes.md" <<EOF
+          **ChatGPT** · [Download the plugin ZIP]($url/ingenify-openai.zip) and import it from **Plugins → Add ZIP file** on ChatGPT web where available.
+
+          **Codex** · Run the following in a terminal.
+
+              codex plugin marketplace add $GH_REPO
+              codex plugin add ingenify@ingenify-tools
+
+          [Workspace setup and other clients]($GITHUB_SERVER_URL/$GH_REPO/blob/$tag/README.md#install) · [Changelog]($GITHUB_SERVER_URL/$GH_REPO/blob/$tag/CHANGELOG.md) · [SHA-256 checksums]($url/SHA256SUMS)
+          EOF
+            gh release create "$tag" --verify-tag --title "Ingenify $version" \
+              --notes-file "$RUNNER_TEMP/notes.md" ingenify-*.zip SHA256SUMS
+          fi
+          downloaded="$(mktemp -d)"
+          gh release download "$tag" --dir "$downloaded"
+          diff -qr . "$downloaded"
+          (cd "$downloaded" && sha256sum --strict -c SHA256SUMS)
+          echo "[Verified Ingenify $version]($url/ingenify-openai.zip)" >> "$GITHUB_STEP_SUMMARY"

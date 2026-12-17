@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 · 17 December 2026
+
+- Install from the public GitHub catalog in Codex, import a ZIP in ChatGPT or sync the catalog in a managed workspace.
+- Compare designs, plan experiments and review pasted code in chat without setting up a project or changing a pending run.
+- Publish verified archives automatically on version tags. Provide a stable OpenAI download, versioned packages and SHA-256 checksums, then verify the published files.
+- Add the MIT terms link and brand color for light and dark themes to the OpenAI listing metadata.
+
 ## 1.0.0 · Release candidate
 
 - Start with an open problem, a specific idea or a validated product. Connect customer evidence, pricing, MVP scope and launch measurement.
