@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Read GitHub counters for maintainers. Never imported by the installer or the plugin."""
+"""Read GitHub and npm counters for maintainers. Never imported by the installer or the plugin."""
 import argparse
 import json
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from http.client import HTTPException
 from pathlib import Path
+from urllib.request import urlopen
 
 sys.dont_write_bytecode = True
 
@@ -15,6 +17,7 @@ from runtime.storage import atomic
 REPO = "mmoranodevelop/Ingenify"
 OUTPUT = Path(__file__).resolve().parents[1] / "build/adoption"
 SIGNALS = {"+1": "installed", "rocket": "first_task", "heart": "repeat_use"}
+NPM_WEEK = "https://api.npmjs.org/downloads/point/last-week/ingenify"
 
 
 def api(path, *options):
@@ -45,10 +48,27 @@ def releases():
     return rows
 
 
+def npm_week():
+    """Fetch one public rolling window. A missing observation is distinct from zero."""
+    try:
+        with urlopen(NPM_WEEK, timeout=10) as response:
+            data = json.loads(response.read(4096))
+        if not isinstance(data, dict) or data.get("package") != "ingenify":
+            return None
+        start, end = date.fromisoformat(data["start"]), date.fromisoformat(data["end"])
+        count = data["downloads"]
+        if type(count) is not int or count < 0 or end - start != timedelta(days=6):
+            return None
+        return {"downloads": count, "start": start.isoformat(), "end": end.isoformat()}
+    except (OSError, HTTPException, ValueError, TypeError, KeyError):
+        return None
+
+
 def collect(public):
     repo = json.loads(api(""))
     result = {"observed_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-              "stars": int(repo["stargazers_count"]), "forks": int(repo["forks_count"]), "releases": releases()}
+              "stars": int(repo["stargazers_count"]), "forks": int(repo["forks_count"]), "releases": releases(),
+              "npm_week": npm_week()}
     if not public:
         for name in ("clones", "views"):
             try:
@@ -61,8 +81,11 @@ def collect(public):
 
 
 def report(data):
-    lines = ["# Ingenify on GitHub", "", f"Observed {data['observed_utc']} · {data['stars']} stars · "
-             f"{data['forks']} forks", ""]
+    week = data.get("npm_week")
+    requests = (f"{week['downloads']} from {week['start']} through {week['end']}"
+                if week is not None else "unavailable")
+    lines = ["# Ingenify adoption", "", f"Observed {data['observed_utc']} · {data['stars']} stars · "
+             f"{data['forks']} forks", "", f"- [npm downloads]({NPM_WEEK}) over seven days — {requests}"]
     for name in ("views", "clones"):
         if name in data:
             traffic = data[name]
@@ -81,8 +104,8 @@ def report(data):
     lines.extend(["", "Reactions are voluntary signals. They can overlap, be removed or mean something else. "
                   "Downloads include automation, repeated requests and both OpenAI filenames. "
                   "None of these counters measures unique installs or active users.",
-                  "", "[skills.sh setup activity](https://skills.sh/mmoranodevelop/Ingenify) and "
-                  "[npm downloads](https://www.npmjs.com/package/ingenify) have separate counters. "
+                  "", "Keep rolling npm totals separate from cumulative GitHub requests and "
+                  "[skills.sh setup activity](https://skills.sh/mmoranodevelop/Ingenify). "
                   "A setup request does not establish that the plugin was installed.",
                   "", "## Requests per ZIP", "", "| Release | File | Count |", "|---|---|---:|"])
     for row in data["releases"]:

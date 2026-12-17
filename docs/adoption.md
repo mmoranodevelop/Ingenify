@@ -4,14 +4,14 @@ Ingenify works offline after installation. No central service receives an instal
 
 ## What the public counters mean
 
-The [public report](https://github.com/mmoranodevelop/Ingenify/actions/workflows/adoption.yml) runs daily at approximately 07:27 UTC or on manual dispatch. Open a successful run and read **Summary**. Each run captures public figures from GitHub with a read-only token. It never requests repository traffic. Nothing is committed by the workflow.
+The [public report](https://github.com/mmoranodevelop/Ingenify/actions/workflows/adoption.yml) runs daily at approximately 07:27 UTC or on manual dispatch. Open a successful run and read **Summary**. The report reads public GitHub figures with a read-only token and requests the public npm total without credentials. It never requests private repository traffic. Nothing is committed by the workflow.
 
 | Signal | Interpretation | Limit |
 |---|---|---|
 | Stars and forks | Interest in the repository | Anyone can star without installing. |
 | GitHub installer archive | Requests for `ingenify.tgz` | Downloaded by the CLI and release checks. npm registry downloads have a separate counter. |
 | [skills.sh](https://skills.sh/mmoranodevelop/Ingenify) | Setup guide acquisitions where CLI telemetry is enabled | The user may stop before setup. [Telemetry can be disabled](https://skills.sh/docs/cli). |
-| npm downloads | Package requests from the registry | Local caches, automated jobs, repeat downloads and the GitHub archive prevent a one-to-one mapping to installs. |
+| [npm downloads](https://api.npmjs.org/downloads/point/last-week/ingenify) | Requests across all versions over the [last seven available days](https://github.com/npm/registry/blob/main/docs/download-counts.md) | The dates roll forward. Never sum overlapping reports. Missing or invalid data appears as unavailable. Caches, automation and repeat requests affect the count. |
 | ZIP downloads by release and filename | [GitHub release asset requests](https://docs.github.com/en/rest/releases/assets) | Verification bots, retries, updates and both OpenAI filenames count. A source clone, GitHub's automatic source ZIP or manual copy can bypass these assets. |
 | 👍 on a release | Voluntary installation signal | A reaction can also mean approval. |
 | 🚀 on a release | Voluntary first-task signal | A task can be a chat review or a local run. |
