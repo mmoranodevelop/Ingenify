@@ -6,23 +6,44 @@
 
 Describe a goal in your own language. Ingenify works out what to do next, coordinates the right specialists and keeps decisions and evidence in your project. You can investigate a bug, build a feature, compare architectures or test a product idea before writing code.
 
-> Two customers can reserve the last item at the same time. Find the cause, fix it and prove that only one reservation succeeds.
-
-Ingenify starts with a reproduction, adds a regression test and checks the fix against the original failure. If the code changes after review, it reopens the checks that no longer cover the candidate. A different reviewer must clear it before release. You decide when to stop.
-
-[Install](#install) · [Native commands](#native-plugins) · [ChatGPT ZIP](#chatgpt) · [Any chat](docs/chat.md) · [Run the demo](#run-the-demo)
+[Install](#install) · [Copy an AI prompt](#install-with-an-ai-assistant) · [Native commands](#native-plugins) · [ChatGPT ZIP](#chatgpt) · [Run the demo](#run-the-demo)
 
 ## Install
 
-Choose **one** method. With Node.js 22.20+ and npm, run the installer directly from [GitHub Releases](https://github.com/mmoranodevelop/Ingenify/releases). No catalog registration or Ingenify account is required.
+Run this in your terminal with Node.js 22.20+ and npm. The [installer](https://www.npmjs.com/package/ingenify) includes the complete plugin. No marketplace account or repository clone is required.
 
 ```sh
-npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz
+npx ingenify
 ```
 
-Select your client, review the plan and confirm. Restart the client and ask **“Use Ingenify to review this diff without editing files.”** For an explicit target, append `--only codex`, `--only claude`, `--only grok`, `--only cursor`, `--only antigravity` or `--only gemini`. Use `--only portable` for other clients that load shared Agent Skills.
+1. **Choose your clients.** In version 1.2.0 or later, move with **↑ ↓**, press **Space** to toggle clients or **A** to select all detected native clients.
+2. **Review and confirm.** Press **Enter** to see the plan. Confirm once for your user account across projects. Some clients also ask you to trust the plugin.
+3. **Restart the selected clients.** Open a project and ask **“Use Ingenify to review this diff without editing files.”**
 
-The installer registers the complete plugin with the selected client. Its two entry points are **ingenify** for everyday work and **ingenify-scale** for comparing approaches or coordinating complex tasks. Both use the same project history. The nine specialist roles run as separate agents where supported and authorized. Other clients use the role instructions locally. Verification against a checkout needs Python 3.12+ and the project's tools.
+| Install for | Command |
+|---|---|
+| Every detected native client | `npx ingenify --all` |
+| Codex and Claude Code together (1.2.0+) | `npx ingenify --only codex,claude` |
+| One client | `npx ingenify --only cursor` |
+| Other assistants that load shared Agent Skills | `npx ingenify --only portable` |
+
+Supported client names are `codex`, `claude`, `grok`, `cursor`, `antigravity` and `gemini`. **All** uses the client CLIs found on your machine. Choose **portable** separately to avoid duplicate skills. If the menu offers a single choice, check `npx ingenify@latest --version`. On 1.1.0, use `--all` or run `--only` once per client.
+
+### Install with an AI assistant
+
+Paste this into any assistant. With terminal access on your machine it can install Ingenify for you. In a web chat it can guide you through setup.
+
+```text
+Install Ingenify (https://github.com/mmoranodevelop/Ingenify) for the coding client I'm using. Reply in my language. Without terminal access on my machine, show me how to run npx ingenify locally and stop.
+
+Check Node.js 22.20+, npm and the client CLI. Work in a clean temporary directory. Replace CLIENT with codex, claude, grok, cursor, antigravity or gemini. Ask me only if the target is unclear.
+
+Run npx --yes ingenify@latest install --only CLIENT --dry-run. If the plan matches, replace --dry-run with --yes and run it. Verify with npx --yes ingenify@latest doctor --only CLIENT. Use --all instead of --only CLIENT only if I ask for every client. Preserve existing installs, credentials and trust prompts. Report the verified version, any failures and how to get started.
+```
+
+### Other installation options
+
+To download the installer directly from [GitHub Releases](https://github.com/mmoranodevelop/Ingenify/releases), use `npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz` instead.
 
 | Need | Choose |
 |---|---|
@@ -42,9 +63,11 @@ Invoke **setup-ingenify** and ask it to set up Ingenify for your client. This in
 
 ## Try a prompt
 
-> Review the reservation API for concurrency risks. Leave the code unchanged.
+> Two customers can reserve the last item at the same time. Find the cause, fix it and prove that only one reservation succeeds.
 
-Once you understand the failure, ask for a regression test and a fix. Use the same skills for everyday engineering work or to take a new product from an idea to its first release.
+Ingenify starts with a reproduction, adds a regression test and checks the fix against the original failure. If the code changes after review, it reopens the affected checks. A different reviewer must clear it before release.
+
+Use **ingenify** for everyday work and **ingenify-scale** to compare approaches or coordinate complex tasks. Both use the same project history. The nine specialist roles run as separate agents where supported and authorized. Other clients use the role instructions locally. Verification against a checkout needs Python 3.12+ and the project's tools.
 
 | Try asking | What to expect |
 |---|---|

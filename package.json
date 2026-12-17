@@ -1,6 +1,6 @@
 {
   "name": "ingenify",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Install and verify Ingenify, an engineering workflow for AI coding assistants with specialist roles, project memory and release checks.",
   "license": "MIT",
   "author": "Manuel Morano",

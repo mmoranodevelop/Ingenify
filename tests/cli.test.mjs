@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
+import { PassThrough } from 'node:stream';
+import { pick } from '../cli/selection.mjs';
 import { mkdtempSync, rmSync, existsSync, readFileSync, mkdirSync, writeFileSync, symlinkSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -85,4 +87,76 @@ test('a failed native registration does not report success or remove another sou
   assert.throws(() => manage(c, 'install'), /mock rejection/);
   assert.equal(removed, false);
   assert.equal(existsSync(c.source), false);
+});
+
+test('multi-client CLI accepts comma lists and repeated flags and rejects ambiguous input', t => {
+  const home = fixture(t);
+  const bin = join(home, 'bin');
+  mkdirSync(bin);
+  for (const name of ['codex', 'claude', 'grok', 'cursor-agent', 'agy', 'gemini']) {
+    symlinkSync(process.execPath, join(bin, name));
+  }
+  const check = (args, status = 0) => {
+    const r = spawnSync(process.execPath, [cli, ...args, '--dry-run'], {
+      cwd: home, env: { ...process.env, PATH: bin, HOME: home, USERPROFILE: home }, encoding: 'utf8', input: ''
+    });
+    assert.equal(r.status, status, r.stderr);
+    return r.stdout + r.stderr;
+  };
+  assert.match(check(['--only','codex,claude','--only','codex']), /install · codex, claude ·/);
+  assert.match(check(['update','--only','claude','--only','codex']), /update · claude, codex ·/);
+  assert.match(check(['uninstall','--only','grok,cursor']), /uninstall · grok ·/);
+  assert.match(check(['--all']), /install · codex, claude, grok, antigravity, gemini ·/);
+  mkdirSync(join(home,'.ingenify-tools','cursor','source'), {recursive:true});
+  assert.match(check(['--only','cursor,grok']), /install · cursor ·/);
+  for (const pair of ['codex,','codex,wildcard',',claude','codex,portable','']) {
+    assert.match(check(['--only', pair], 1), /Clients:|portable separately/);
+  }
+  assert.match(check(['--all','--only','codex,claude'], 1), /Clients:/);
+  assert.match(check([], 1), /terminal is required/);
+  assert.ok(!existsSync(join(home, '.ingenify-tools', 'codex')));
+});
+
+test('partial failures are reported per client and targeted doctor checks fail closed', t => {
+  const home = fixture(t);
+  const bin = join(home, 'bin');
+  mkdirSync(bin);
+  for (const name of ['codex', 'claude']) {
+    writeFileSync(join(bin,name), '#!/bin/sh\necho "[]"\n', {mode:0o755});
+  }
+  const r = spawnSync(process.execPath, [cli, 'doctor', '--only', 'codex,claude'], {
+    cwd: home, env: { ...process.env, PATH: bin, HOME: home }, encoding: 'utf8', input: ''
+  });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Unsupported plugin inventory for codex/);
+  assert.match(r.stdout, /claude · available/);
+  assert.match(r.stderr, /Needs attention: codex, claude/);
+  assert.equal(existsSync(join(home,'.ingenify-tools')), false);
+});
+
+test('interactive picker toggles clients, selects all, cancels and restores the terminal', async t => {
+  const term = process.env.TERM;
+  t.after(() => { if (term === undefined) delete process.env.TERM; else process.env.TERM = term; });
+  process.env.TERM = 'xterm';
+  async function press(keys, clients = ['codex','claude','grok']) {
+    const input = Object.assign(new PassThrough(), {
+      isTTY:true, isRaw:false, setRawMode(v) { this.isRaw = v; }
+    });
+    const output = Object.assign(new PassThrough(), { isTTY:true, columns:80, rows:24 });
+    const result = pick(clients, input, output);
+    input.write(keys);
+    const selection = await result;
+    assert.equal(input.isRaw, false);
+    assert.equal(input.listenerCount('keypress'), 0);
+    return selection;
+  }
+  assert.deepEqual(await press(' \x1b[B \r'), ['codex','claude']);
+  assert.deepEqual(await press('a\r'), ['codex','claude','grok']);
+  assert.deepEqual(await press('\x1b[A \r'), ['codex','claude','grok']);
+  assert.deepEqual(await press('a \r'), ['claude','grok']);
+  assert.deepEqual(await press('aa\r \r'), ['codex']);
+  assert.deepEqual(await press('a\x1b[A\x1b[A \r'), ['portable']);
+  assert.deepEqual(await press(' \r', []), ['portable']);
+  assert.deepEqual(await press('a\x03'), []);
+  assert.deepEqual(await press(' q'), []);
 });

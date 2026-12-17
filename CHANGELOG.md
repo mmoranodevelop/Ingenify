@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 · 17 December 2026
+
+- Choose several clients in one terminal session. Select all detected native clients with A or `--all`, or list specific clients with `--only codex,claude`.
+- Check each selected installation with `doctor`, register shared Grok and Cursor installations once and keep portable skills separate.
+- Install from npm with `npx ingenify` or copy the assistant prompt in the [README](README.md#install-with-an-ai-assistant).
+
 ## 1.1.0 · 17 December 2026
 
 - Install the full engineering workflow from one dependency-free Node CLI. Choose a native client or shared portable installation. Verify the registration, update or uninstall with the same manager.

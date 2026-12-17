@@ -18,7 +18,8 @@ def verify(tarball):
             and not any(k in manifest for k in ("dependencies", "optionalDependencies", "peerDependencies")),
             "Review changed executable, lifecycle hooks or dependencies")
     expected = {"package.json", "LICENSE", "NOTICE", "PRIVACY.md", "README.md",
-                "cli/ingenify.mjs", "cli/hosts.mjs", "cli/manage.mjs", "docs/chat.md", "docs/portability.md",
+                "cli/ingenify.mjs", "cli/hosts.mjs", "cli/manage.mjs", "cli/selection.mjs",
+                "docs/chat.md", "docs/portability.md",
                 "docs/adoption.md", ".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json"}
     for host in HOSTS:
         expected.update(f"plugins/{host}/{file}" for file in inventory(ROOT, host))

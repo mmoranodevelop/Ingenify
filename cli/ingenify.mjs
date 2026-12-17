@@ -1,90 +1,90 @@
 #!/usr/bin/env node
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
-import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import { client, describe, manage, version } from './manage.mjs';
 import { executable, hosts, python } from './hosts.mjs';
+import { ask, pick, targets } from './selection.mjs';
 
 const names = Object.keys(hosts);
 const help = [
   'Ingenify ' + version + ' · engineering workflows for your coding assistant',
-  'ingenify [install|doctor|update|uninstall] [--only CLIENT | --all] [--yes] [--dry-run]',
+  'ingenify [install|doctor|update|uninstall] [--only CLIENT,... | --all] [--yes] [--dry-run]',
   'Clients: ' + names.join(', '),
-  'No arguments opens a client picker. Use --only for automation.',
-  'The portable target uses ~/.agents/skills. --all selects detected native clients.',
+  'No arguments opens a multi-select menu. Space toggles a client, A selects all, Enter reviews.',
+  'Use --only codex,claude or repeat --only. Use --all for every detected native client.',
+  'Installs apply to this user across projects. Choose --only portable separately for ~/.agents/skills.',
   'Use --yes only after reviewing the bundled plugin. Your host may still ask for trust.'
 ].join('\n');
 
-async function ask(prompt) {
-  if (!process.stdin.isTTY) throw Error('A terminal is required. Review --dry-run, then specify --only CLIENT --yes.');
-  const ui = createInterface({ input: process.stdin, output: process.stdout });
-  try { return (await ui.question(prompt)).trim(); }
-  finally { ui.close(); }
+function groupSharedRegistry(selected, home) {
+  if (!selected.includes('cursor') || !selected.includes('grok')) return selected;
+  const cursor = client('cursor', home);
+  const grok = client('grok', home);
+  if (!cursor.bin || !grok.bin) return selected;
+  const shared = realpathSync(cursor.bin) === realpathSync(grok.bin) ||
+    spawnSync(cursor.bin, ['--version'], { encoding: 'utf8', cwd: home, timeout: 5000 }).stdout?.includes('[unified]');
+  if (!shared) return selected;
+  // Reuse the original manager. Its receipt and registration are verified by manage/describe.
+  const owner = existsSync(cursor.source) ? 'cursor' : 'grok';
+  console.log('Shared Grok/Cursor registry. Using ' + owner + ' once.');
+  return selected.filter(n => !['cursor','grok'].includes(n) || n === owner);
 }
 
 async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
-    only: { type: 'string' }, all: { type: 'boolean' }, yes: { type: 'boolean', short: 'y' },
+    only: { type: 'string', multiple: true }, all: { type: 'boolean' }, yes: { type: 'boolean', short: 'y' },
     'dry-run': { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' }
   } });
   if (values.help) return console.log(help);
   if (values.version) return console.log(version);
   const action = positionals[0] ?? 'install';
   if (!['doctor', 'install', 'update', 'uninstall'].includes(action) || positionals.length > 1 ||
-      (values.only !== undefined && (!names.includes(values.only) || values.all))) throw Error(help);
+      (values.only && values.all)) throw Error(help);
+
   const home = realpathSync(homedir());
   const detected = names.filter(n => hosts[n].bin && executable(hosts[n].bin));
-  const options = [...detected, 'portable'];
   console.log('Ingenify ' + version + ' · Python ' + python());
+  const inventory = action === 'doctor' && !values.only && !values.all;
   let selected;
-  if (values.only) selected = [values.only];
-  else if (action === 'doctor') selected = names;
+  if (values.only) selected = targets(values.only, names);
   else if (values.all) {
+    if (!detected.length) throw Error('No native client found. Try --only portable.');
     selected = detected;
-    if (selected.includes('cursor') && selected.includes('grok')) {
-      // The unified cursor-agent and grok binaries share a plugin registry.
-      const grok = client('grok', home);
-      const cursor = client('cursor', home);
-      const sameBinary = realpathSync(cursor.bin) === realpathSync(grok.bin);
-      const unified = sameBinary || spawnSync(cursor.bin, ['--version'],
-        { encoding: 'utf8', cwd: home, timeout: 5000 }).stdout?.includes('[unified]');
-      if (unified) {
-        const keep = cursor.detect()?.owned ? 'cursor' : 'grok';
-        selected = selected.filter(n => !['cursor','grok'].includes(n) || n === keep);
-        console.log('Shared Grok/Cursor registry. Using ' + keep + ' once.');
-      }
-    }
-    if (!selected.length) throw Error('No native client found. Try --only portable.');
-  } else {
-    console.log(options.map((n, i) => (i + 1) + '. ' + n).join('\n'));
-    const choice = await ask('Select one client by number or name: ');
-    const name = options[Number(choice) - 1] ?? choice;
-    if (!options.includes(name)) throw Error('Select one of the listed clients');
-    selected = [name];
-  }
+  } else if (inventory) selected = names;
+  else selected = await pick(detected);
+  if (!selected.length) return console.log('Cancelled');
+  if (!inventory) selected = groupSharedRegistry(selected, home);
+
   if (action !== 'doctor') {
+    const missing = selected.filter(n => hosts[n].bin && !detected.includes(n));
+    if (missing.length) throw Error('Client CLI not found: ' + missing.join(', ') + '. Run ingenify doctor.');
     console.log(action + ' · ' + selected.join(', ') + ' · user profile ' + home);
     console.log('Managed files: ~/.ingenify-tools/<client>/source. Portable links: ~/.agents/skills.');
     if (action !== 'uninstall') console.log('Includes workflow instructions, nine roles and local Python tools. Trust only reviewed code.');
     if (values['dry-run']) return;
     if (!values.yes && !/^y(es)?$/i.test(await ask('Proceed? [y/N] '))) return console.log('Cancelled');
   }
+  const failed = [];
   for (const name of selected) {
     try {
       const c = client(name, home);
       const status = action === 'doctor' ? describe(c) : manage(c, action);
       console.log(name + ' · ' + status);
-      if (action === 'doctor' && values.only && !status.startsWith('verified ')) process.exitCode = 1;
+      if (action === 'doctor' && !inventory && !status.startsWith('verified ')) failed.push(name);
     } catch (error) {
       console.error(name + ' · ' + error.message);
-      process.exitCode = 1;
+      failed.push(name);
     }
   }
-  if (['install','update'].includes(action) && !process.exitCode) {
-    console.log('Restart the client. Try “Use Ingenify to review this diff without editing files.”');
-    if (selected.includes('claude')) console.log('Claude Code: /ingenify:ingenify followed by your goal.');
+  if (failed.length) {
+    process.exitCode = 1;
+    if (selected.length > 1) console.error('Needs attention: ' + failed.join(', '));
+  }
+  if (['install','update'].includes(action) && failed.length < selected.length) {
+    console.log('Restart the installed clients. Try “Use Ingenify to review this diff without editing files.”');
+    if (selected.includes('claude') && !failed.includes('claude')) console.log('Claude Code: /ingenify:ingenify followed by your goal.');
   }
 }
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

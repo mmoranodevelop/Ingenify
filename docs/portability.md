@@ -4,20 +4,26 @@ Ingenify has two entry points, **ingenify** for product and engineering work and
 
 ## Ingenify installer
 
-The installer ships six complete distributions, the host catalogs needed for local installation and a portable option. Use Node.js 22.20 or newer. From a reviewed checkout run `node cli/ingenify.mjs`, or use the verified installer archive. Run one of the following commands at a time.
+Use Node.js 22.20+ and npm. Run `npx ingenify` for the interactive installer. It registers the complete plugin in your user profile across projects. The installer ships six native distributions, their local catalogs and a portable option.
+
+In 1.2.0 or later use **↑ ↓** to move, **Space** to toggle a client, **A** to select or clear all detected native clients, **Enter** to review and **Esc** to cancel. A basic terminal accepts numbers or names separated by commas, or `all`. To automate the same operations use one command at a time.
 
 ```sh
-npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz doctor
-npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz install --only codex
-npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz update --only codex
-npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz uninstall --only codex
+npx ingenify doctor
+npx ingenify install --only codex,claude --dry-run
+npx ingenify install --only codex,claude
+npx ingenify doctor --only codex,claude
+npx ingenify@latest update --only codex,claude
+npx ingenify uninstall --only codex,claude
 ```
 
-- **Choose a client.** With no arguments the installer lists available clients and prompts for one. Target codex, claude, cursor, grok, antigravity, gemini or portable. The portable target links the complete workflow to `~/.agents/skills`. It includes nine role briefs. Codex and Gemini also receive these briefs where native agent registration is unavailable. The other four bundles include nine native agent definitions.
-- **Review first.** Use `--dry-run` for a plan. The installer needs the client CLI on PATH or the macOS Gemini app's Antigravity helper. `--all` selects detected native clients, grouping the unified Grok and Cursor registry. Each install is independent. Use `--yes` only after you have reviewed the client, source and permissions. Host-specific trust dialogs may still appear.
-- **Inspect the result.** `doctor` reads inventories. `doctor --only CLIENT` requires a verified CLI-managed installation and exits nonzero for a missing or external copy. Verify activation by opening a fresh session. The installer never issues a model prompt. Python 3.12+ is needed for workflows that execute local checks.
+Use `--only codex --only claude` for the same selection, or `--all` for all detected native clients. On 1.1.0, use one client per command or install with `--all`. For a GitHub download, replace `npx ingenify` with `npx https://github.com/mmoranodevelop/Ingenify/releases/latest/download/ingenify.tgz`. In a reviewed checkout use `node cli/ingenify.mjs`.
+
+- **Choose clients.** Select any combination of codex, claude, cursor, grok, antigravity and gemini. Select portable on its own to link the complete workflow to `~/.agents/skills`. It includes nine role briefs. Codex and Gemini also receive these briefs where native agent registration is unavailable. The other four bundles include nine native agent definitions.
+- **Review first.** Use `--dry-run` for a plan. The installer needs the client CLI on PATH or the macOS Gemini app's Antigravity helper. `--all` selects detected native clients, grouping the unified Grok and Cursor registry. A failed client does not undo successful installations. Check the client names in the final error and retry just those clients. Use `--yes` only after you have reviewed the client, source and permissions. Host-specific trust dialogs may still appear.
+- **Inspect the result.** `doctor` reads inventories. `doctor --only CLIENT` checks the selected clients. In 1.2.0 or later, `doctor --all` verifies every detected native client. Missing or externally managed copies return a nonzero exit code. Verify activation by opening a fresh session. The installer never issues a model prompt. Python 3.12+ is needed for workflows that execute local checks.
 - **Keep one owner.** The client may depend on the files in `~/.ingenify-tools/CLIENT/source`. Keep them in place. The installer checks local hashes and refuses to replace unmanaged installations. Use the original manager to remove a conflicting copy. Updates use the version of the installer you launch. If a replacement fails, the CLI tries to restore the previous source and registration. Check any retained backup before retrying. Uninstallation leaves project records intact.
-- **Check the release.** For a reproducible installation use `releases/download/v1.1.0/ingenify.tgz` instead of the latest URL. Download the file and SHA256SUMS from the same GitHub release to verify the digest before running `npx file:./ingenify.tgz`.
+- **Check the release.** Pin a reviewed version, for example `npx ingenify@1.1.0` or `releases/download/v1.1.0/ingenify.tgz`. Download the file and SHA256SUMS from the same GitHub release to verify the digest before running `npx file:./ingenify.tgz`.
 
 ### Guided discovery
 
@@ -108,6 +114,8 @@ Chat can compare designs, review pasted code or plan a product experiment. Curre
 If discovery fails, verify the host version, installation path and active profile. Remove a duplicate development install, reload the client and confirm the two skills. When moving a project, protect `.ingenify/` with the same access controls as the project. Uninstalling the plugin leaves these records in place.
 
 ## Local verification on 17 December 2026
+
+On 17 December 2026 the packed 1.2.0 CLI installed and verified Codex and Claude together in a temporary macOS profile. Selecting all detected clients added Antigravity and one registration for the unified Grok and Cursor CLI. Removal left no installation receipts. Gemini CLI was unavailable for this run.
 
 The 1.1.0 installer was exercised with isolated profiles for Codex CLI 0.147.0, Claude Code 2.1.346, the unified Cursor/Grok 2.0.15 CLI, Antigravity 1.5.27, Gemini CLI 0.74.0 and portable links. These checks cover installation, inventory and removal. They do not establish hosted model behavior, desktop activation, remote Windows paths or a paid subscription. Earlier native bundle checks follow.
 
