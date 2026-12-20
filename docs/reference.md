@@ -1,5 +1,9 @@
 # Local workflow reference
 
+## Find a procedure
+
+The [catalog](../skills/ingenify/references/catalog.json) gives each direct skill a group, search terms and a starter prompt. A `needs` entry documents why a step stays inside its workflow. Use `node cli/ingenify.mjs skills` to search without changing a project. A standalone diff review can identify defects. Only the independent review step can clear a candidate.
+
 ## Choose a route
 
 The [router](../skills/ingenify/SKILL.md) selects the user's purpose before looking at unfinished work. The CLI accepts explicit routes. It never infers consent from the text of a goal.
@@ -24,12 +28,17 @@ Both flows require a plan, implementation, CI preparation, executed tests, indep
 
 For an explicitly requested private technical pilot use `decision: pilot`, `demand_status: pilot_only` and a nonempty `basis` at experiment, or at idea for the execute route. The permitted profile is `environment: staging`, `hosting: local`, `target: local-staging`. Inspect the actual commands and connectivity. Extending the run to launch or improve reopens the demand decision. Test counts and demand are shown separately in the dashboard.
 
+## Scope agreement
+
+The [clarification skill](../skills/clarify-request/SKILL.md) pauses on any of complexity, ambiguity or high impact. Direct invocation always returns a proposal for confirmation. A request to restate or translate ends in chat. For an approved execution, supply the accepted goal, `--scope-reason complex` (or `ambiguous`, `high-impact`, `explicit`), `--until STEP` and `--approved-through STEP` on start. To change the stop on a scoped run, obtain a new decision before using `run resume --until STEP --approved-through STEP`. Flags record the decision. Intent classification and the actual human reply belong to the host. Existing low-impact CLI usage remains compatible.
+
 ## Run lifecycle
 
 Set `IG` to the absolute path of `scripts/ingenify.py` in the source checkout or `skills/ingenify/scripts/ingenify.py` in an installed bundle. Invoke `python3 "$IG"` followed by the command below. Put `--project PATH` and optional optimistic concurrency guard `--expect SEQUENCE` before the command.
 
 | Command | Purpose |
 |---|---|
+| `writing-check OLD NEW` | Compare counts of changed code, placeholders, flags, links and quantities in two project files. Check the actual meaning and source material separately. |
 | `doctor`, `release detect` | Read-only capability and infrastructure hints. A binary on PATH does not grant authorization. |
 | `release init --adapter NAME` | Draft an incomplete customer profile from local hints without replacing an existing profile. |
 | `run start FLOW ROUTE "goal" [--until STEP] [--pr]` | Create an isolated run, capability snapshot and project id. |
@@ -60,7 +69,7 @@ For an ordered history, optional `operation_traces` binds JSON receipts to actio
 
 Use `reshape` for a schema transition that advances an existing revision. A record-only trace may specify a positive integer `target_count`. Each operation in that trace must contain the same ordered list of distinct nonempty string IDs in `targets`. The dashboard displays only the count. The project runner still has to prove atomicity, payload integrity and permission checks.
 
-The interface step requires nonempty structure.md, mockup.html and tokens.css from the same directory. To compare a responsive implementation with its prototype, declare [visual frames](../skills/interface-design/references/measurement.md) in CI. The runner must report viewport dimensions, landmark rectangles, overflow, keyboard and reduced motion checks. The runtime checks PNG dimensions at DPR 1 and reports the largest geometric deviation. Inspect typography, compositing, motion and content separately. See the [design research](../skills/interface-design/references/sources.md).
+The interface step requires nonempty structure.md, mockup.html and tokens.css from the same directory, a project-specific direction, two justified decisions and observations for five states. Set `needs_ui` on the outcome or the change baseline or bug reproduction. Every UI test must declare [visual frames](../skills/interface-design/references/measurement.md) in CI. The runner must report viewport dimensions, landmark rectangles, overflow, keyboard and reduced motion checks. The runtime rejects unchanged captures and checks fresh PNG dimensions and chunk integrity at DPR 1 and reports the largest geometric deviation. Inspect typography, compositing, motion and content separately. See the [design research](../skills/interface-design/references/sources.md).
 
 For exact report fields, command output and examples follow the [operator guide](../skills/ingenify/references/operations.md). The [schemas](../schemas) describe core data. Only the lead changes state. The dashboard and memory are summaries. Read the underlying proof before reusing a decision.
 

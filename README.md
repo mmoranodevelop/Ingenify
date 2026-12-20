@@ -6,7 +6,7 @@
 
 Describe a goal in your own language. Ingenify works out what to do next, coordinates the right specialists and keeps decisions and evidence in your project. You can investigate a bug, build a feature, compare architectures or test a product idea before writing code.
 
-[Install](#install) · [Copy an AI prompt](#install-with-an-ai-assistant) · [Native commands](#native-plugins) · [ChatGPT ZIP](#chatgpt) · [Run the demo](#run-the-demo)
+[Install](#install) · [Find a skill](#find-a-skill) · [Copy an AI prompt](#install-with-an-ai-assistant) · [Native commands](#native-plugins) · [ChatGPT ZIP](#chatgpt) · [Run the demo](#run-the-demo)
 
 ## Install
 
@@ -60,6 +60,33 @@ npx skills add mmoranodevelop/Ingenify --skill setup-ingenify
 ```
 
 Invoke **setup-ingenify** and ask it to set up Ingenify for your client. This installs a guide that helps you select, install and verify the full product. The [skills CLI](https://skills.sh/docs/cli) may count this step even if you stop there. The installer above works independently.
+
+## Find a skill
+
+Open a new conversation and search for **Ingenify**. Pick a specific task or ask “Show me the Ingenify skills for improving an existing app.” The main **ingenify** skill coordinates a complete workflow when your request crosses several steps.
+
+| Pick this skill | Try it |
+|---|---|
+| `clarify-request` | “Restate this brief in Italian. Explain what you would change and wait for approval.” |
+| `interface-design` | “Prototype mobile and desktop booking. Preserve the visitor’s details if a slot sells out.” |
+| `writing` | “Tighten this README. Flag unsupported claims and preserve every command.” |
+| `plain-code` | “Remove boilerplate from this diff without changing the public API.” |
+| `code-review` | “Review my diff for regressions and missing tests. Keep the files untouched.” |
+| `market-research` | “Find evidence of demand for a pickup service. Mark assumptions.” |
+
+In Codex, look for `ingenify:writing`. In Claude Code, use `/ingenify:writing`. Portable installations use `ingenify-writing` to avoid collisions. Clients without a selector can use the same tasks in chat.
+
+In Ingenify 1.3.0 and later, search the 31 skills from your terminal. Each result includes an example prompt. Searching leaves your client settings and project untouched.
+
+```sh
+npx ingenify skills
+npx ingenify skills mockup
+npx ingenify skills unslop
+```
+
+Already using the npm installer? Run `npx ingenify@latest update --only codex,claude` with the clients you installed, then restart them. For other installation methods, use the [update guide](docs/portability.md).
+
+For complex, ambiguous or high-impact requests, Ingenify restates the outcome, exclusions and acceptance checks in your language. Approve, correct or cancel before work starts. Translation is optional. A simple, precise edit can proceed immediately. Scope approval never grants permission to publish or deploy.
 
 ## Try a prompt
 

@@ -1,6 +1,6 @@
 # Installation and verified compatibility
 
-Ingenify has two entry points, **ingenify** for product and engineering work and **ingenify-scale** for comparing options or coordinating tasks. Replies follow the user's language. The host controls file access, subagents, network access and command execution.
+Ingenify combines standalone skills with two workflow entry points, **ingenify** for product and engineering work and **ingenify-scale** for comparing options or coordinating tasks. Replies follow the user's language. The host controls file access, subagents, network access and command execution.
 
 ## Ingenify installer
 
@@ -23,11 +23,15 @@ Use `--only codex --only claude` for the same selection, or `--all` for all dete
 - **Review first.** Use `--dry-run` for a plan. The installer needs the client CLI on PATH or the macOS Gemini app's Antigravity helper. `--all` selects detected native clients, grouping the unified Grok and Cursor registry. A failed client does not undo successful installations. Check the client names in the final error and retry just those clients. Use `--yes` only after you have reviewed the client, source and permissions. Host-specific trust dialogs may still appear.
 - **Inspect the result.** `doctor` reads inventories. `doctor --only CLIENT` checks the selected clients. In 1.2.0 or later, `doctor --all` verifies every detected native client. Missing or externally managed copies return a nonzero exit code. Verify activation by opening a fresh session. The installer never issues a model prompt. Python 3.12+ is needed for workflows that execute local checks.
 - **Keep one owner.** The client may depend on the files in `~/.ingenify-tools/CLIENT/source`. Keep them in place. The installer checks local hashes and refuses to replace unmanaged installations. Use the original manager to remove a conflicting copy. Updates use the version of the installer you launch. If a replacement fails, the CLI tries to restore the previous source and registration. Check any retained backup before retrying. Uninstallation leaves project records intact.
-- **Check the release.** Pin a reviewed version, for example `npx ingenify@1.1.0` or `releases/download/v1.1.0/ingenify.tgz`. Download the file and SHA256SUMS from the same GitHub release to verify the digest before running `npx file:./ingenify.tgz`.
+- **Check the release.** Pin a reviewed version, for example `npx ingenify@1.3.0` or `releases/download/v1.3.0/ingenify.tgz`. Download the file and SHA256SUMS from the same GitHub release to verify the digest before running `npx file:./ingenify.tgz`.
 
 ### Guided discovery
 
-`npx skills add mmoranodevelop/Ingenify --skill setup-ingenify` offers the setup guide. The two operational entry points, all procedures and agent definitions ship together. Internal source documents and Claude catalog entries carry discovery metadata so the default skills.sh search only exposes setup. The guide never silently installs, starts work or sends events.
+`npx skills add mmoranodevelop/Ingenify --skill setup-ingenify` offers the setup guide. The full catalog, all procedures and agent definitions ship together. Internal source documents and Claude catalog entries carry discovery metadata so the default skills.sh search only exposes setup. The guide never silently installs, starts work or sends events.
+
+## Direct access
+
+Use `node cli/ingenify.mjs skills` in a checkout or `npx ingenify skills` with version 1.3.0 or later. Append a term such as `review`, `mockup`, `unslop` or `prodotto`. The catalog is read locally and never starts a run. Native clients provide their own namespace. For example, Codex lists `ingenify:interface-design` and Claude Code accepts `/ingenify:interface-design`. The installers prefix portable shortcuts with `ingenify-` and preserve `ingenify` and `ingenify-scale`. Manual copies retain the native directory names. A host controls how it renders the source label.
 
 ## Portable skills
 
@@ -39,7 +43,7 @@ cd Ingenify
 python3 scripts/install.py
 ```
 
-For Claude Code use `python3 scripts/install.py --claude` instead of the last command. The two skills are independent of any model API. Discovery, available tools and credentials belong to the client. The installer uses the same packaging code as the six hosts and takes its input from the local checkout. No provider login, package registry, background process or marketplace is involved in this step.
+For Claude Code use `python3 scripts/install.py --claude` instead of the last command. The portable skills are independent of any model API. Discovery, available tools and credentials belong to the client. The installer uses the same packaging code as the six hosts and takes its input from the local checkout. No provider login, package registry, background process or marketplace is involved in this step.
 
 | Client documentation | Destination under your home folder | Option |
 |---|---|---|
@@ -60,15 +64,15 @@ git pull --ff-only
 python3 scripts/install.py update
 ```
 
-Inspect the upstream changes before running the updater. Use `python3 scripts/install.py remove` to uninstall. Status verifies the two managed trees against local checksums. It cannot verify that a client loaded them. The installer refuses unmanaged copies, partial installs, links and edited trees. Back up affected folders and move them aside before reinstalling. If interrupted, inspect any retained backups and confirm no install is active before clearing a leftover `.ingenify-install.lock` directory. Project history stays in place.
+Inspect the upstream changes before running the updater. Use `python3 scripts/install.py remove` to uninstall. Status verifies the managed skill folders against local checksums. It cannot verify that a client loaded them. The installer refuses unmanaged copies, partial installs, links and edited trees. Back up affected folders and move them aside before reinstalling. If interrupted, inspect any retained backups and confirm no install is active before clearing a leftover `.ingenify-install.lock` directory. Project history stays in place.
 
-For manual installation use the [complete pair](../plugins/openai/skills) from one trusted revision. Keep both folders side by side under `skills/` and include the [license](../LICENSE). The top-level source `skills/` contains internal authoring files and lacks the packaged runtime. Update manual copies together and remove them manually. No Python is needed for chat or prompt-only use. For clients without skill discovery, follow the [plain text and file instructions](chat.md).
+For manual installation use the [full catalog](../plugins/openai/skills) from one trusted revision. Keep all folders side by side under `skills/` and include the [license](../LICENSE). The top-level source `skills/` contains internal authoring files and lacks the packaged runtime. Update manual copies together and remove them manually. No Python is needed for chat or prompt-only use. For clients without skill discovery, follow the [plain text and file instructions](chat.md).
 
 On 17 December 2026, temporary user profiles exposed both portable skills through Codex CLI 0.147.0 (`skills/list`), Grok 2.0.15 and the unified `cursor-agent` (`inspect --json`). The latter two used the same implementation. The other portable paths above are based on client documentation. Native plugin checks are listed separately below.
 
 ## Install from a trusted checkout
 
-The checkout already contains complete plugins in `plugins/<host>/`. The catalog files at the root make only the intended host variant discoverable. Each distribution offers two public skills. You need Python 3.12+ to run local workflow commands or rebuild a bundle.
+The checkout already contains complete plugins in `plugins/<host>/`. The catalog files at the root make only the intended host variant discoverable. Each distribution includes the [direct skill catalog](../skills/ingenify/references/catalog.json). Entries with a workflow prerequisite remain internal. You need Python 3.12+ to run local workflow commands or rebuild a bundle.
 
 Run the command for your client. These commands install into the current profile. Keep the generated directory in place for clients using local catalogs or symlinks.
 
@@ -95,7 +99,7 @@ For Antigravity, use the local checkout command above. Support for selecting a r
 
 ## ChatGPT and managed workspaces
 
-The [installation guide](../README.md#install) covers ChatGPT web and workspace import. The OpenAI ZIP has `plugin.json` at its root and two skills. It includes local utilities and no remote MCP server. [OpenAI limits public skills-only submissions to selected publishers](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt). Ingenify distributes through GitHub. Installing a catalog or importing a ZIP does not publish a public OpenAI listing.
+The [installation guide](../README.md#install) covers ChatGPT web and workspace import. The OpenAI ZIP has `plugin.json` at its root and the full skill catalog. It includes local utilities and no remote MCP server. [OpenAI limits public skills-only submissions to selected publishers](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt). Ingenify distributes through GitHub. Installing a catalog or importing a ZIP does not publish a public OpenAI listing.
 
 For workspace import use the repository URL with an empty Path. The root catalog already points to `./plugins/openai`. Choose a tag or commit to freeze the code, or a branch to follow updates. Check the import report and roles before inviting members. See [marketplace sync](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github).
 
@@ -111,11 +115,13 @@ Start a fresh conversation, choose the skill and ask “Review this diff for reg
 
 Chat can compare designs, review pasted code or plan a product experiment. Current research needs access to relevant sources. Implementation needs an authorized project. Verification requires trusted tools and a separate reviewer. Production needs additional approval. See [runtime instructions](reference.md) and [privacy](../PRIVACY.md).
 
-If discovery fails, verify the host version, installation path and active profile. Remove a duplicate development install, reload the client and confirm the two skills. When moving a project, protect `.ingenify/` with the same access controls as the project. Uninstalling the plugin leaves these records in place.
+If discovery fails, verify the host version, installation path and active profile. Remove a duplicate development install, reload the client and search for Ingenify and confirm the expected skill names. When moving a project, protect `.ingenify/` with the same access controls as the project. Uninstalling the plugin leaves these records in place.
 
 ## Local verification on 17 December 2026
 
 On 17 December 2026 the packed 1.2.0 CLI installed and verified Codex and Claude together in a temporary macOS profile. Selecting all detected clients added Antigravity and one registration for the unified Grok and Cursor CLI. Removal left no installation receipts. Gemini CLI was unavailable for this run.
+
+For the 1.3.0 catalog, isolated CLI profiles detected 31 skills in Codex CLI 0.147.0, Claude Code 2.1.352, Grok and Cursor 2.0.15 (shared executable), Antigravity 1.5.31 and Gemini CLI 0.74.0. Both portable installers upgraded a trusted 1.2.0 copy from two to 31 skills, then removed only their own entries. These are local inventory checks. The appearance of desktop selectors, hosted chat behavior and public listings remain unverified.
 
 The 1.1.0 installer was exercised with isolated profiles for Codex CLI 0.147.0, Claude Code 2.1.346, the unified Cursor/Grok 2.0.15 CLI, Antigravity 1.5.27, Gemini CLI 0.74.0 and portable links. These checks cover installation, inventory and removal. They do not establish hosted model behavior, desktop activation, remote Windows paths or a paid subscription. Earlier native bundle checks follow.
 

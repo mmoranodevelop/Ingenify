@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from check_plugin import check
+from check_plugin import ROUTERS, catalog, check, direct_names
 from package import HOSTS, build, validate_package
 from runtime.flow import ROOT
 from runtime.storage import checksum
@@ -57,11 +57,27 @@ class Distribution(unittest.TestCase):
             archive = next(self.out.glob(f"ingenify-{host}-*.zip"))
             with zipfile.ZipFile(archive) as z:
                 self.assertIsNone(z.testzip())
-                self.assertEqual(len([s for s in z.namelist() if s.endswith("/SKILL.md")]), 2)
+                self.assertEqual({s for s in z.namelist() if s.endswith("/SKILL.md")},
+                                 {f"skills/{n}/SKILL.md" for n in direct_names(catalog(ROOT))})
                 for name in z.namelist():
                     self.assertFalse(any(token in name for token in ("docs/local", ".git/", "tests/",
                                     ".ingenify/", "__pycache__", "2160x720")))
                     self.assertNotIn(b"/Users/", z.read(name))
+
+    def test_native_entries_identify_the_provider_and_resolve_their_own_procedure(self):
+        names = direct_names(catalog(ROOT))
+        for host in HOSTS:
+            with zipfile.ZipFile(next(self.out.glob(f"ingenify-{host}-*.zip"))) as archive:
+                for name in names:
+                    with self.subTest(host=host, skill=name):
+                        entry = archive.read(f"skills/{name}/SKILL.md").decode()
+                        self.assertIn('description: "Ingenify: ', entry.split("---\n", 2)[1])
+                        prefix = "skills/ingenify/references/procedures"
+                        self.assertIn(f"`{prefix}/clarify-request/procedure.md`", entry)
+                        if name not in ROUTERS:
+                            target = f"{prefix}/{name}/procedure.md"
+                            self.assertIn(f"Read `{target}`", entry)
+                            self.assertTrue(archive.read(target).strip())
 
     def test_package_rejects_extras(self):
         other = self.root / "unexpected"

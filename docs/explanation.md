@@ -20,6 +20,6 @@ In Git projects, revisions include HEAD, tracked files and nonignored untracked 
 
 ## Portability and scope
 
-The source uses one procedure per folder, nine role descriptions and two public entry points. Packaging converts internal procedures to references, rewrites links and includes a private copy of the runtime under the main skill. Project state never belongs to an installed plugin. Learning creates local decisions or reviewable improvement proposals.
+The source uses one procedure per folder, nine role descriptions and a catalog of independent skills. The main and scale skills coordinate workflows. Each additional direct entry points to the same procedure used by the runtime. Packaging converts procedures to references, rewrites links and includes a private copy of the runtime under the main skill. Project state never belongs to an installed plugin. Learning creates local decisions or reviewable improvement proposals.
 
 A host without a shell can still produce a useful discovery or product result. Parallel work requires supported seats, authorization, a shared contract and a bounded cost estimate. Run incompatible tasks separately and verify their integration. No provider SDK, provisioning service, analytics backend or remote MCP server is assumed. The first release is focused on web products and SaaS.

@@ -10,10 +10,11 @@ from runtime.storage import read
 
 MANIFESTS = ("plugin.json", ".claude-plugin/plugin.json", ".cursor-plugin/plugin.json",
              ".antigravity-plugin/plugin.json", "gemini-extension.json")
-PUBLIC = {"ingenify", "ingenify-scale"}
+ROUTERS = {"ingenify", "ingenify-scale"}
+DIRECTORY = "skills/ingenify/references/catalog.json"
 INTERNAL = 'metadata: {internal: "true"}'
 SUPPORT = {"start", "memory", "explain-code", "catch-up", "setup", "model-setup", "dashboard",
-           "stacks", "plain-code", "design-contest", "split-work", "principles", "revise-skill"}
+           "clarify-request", "writing", "stacks", "plain-code", "design-contest", "split-work", "principles", "revise-skill"}
 ROLES = {"lead", "sampler", "designer", "planner", "maker", "reviewer", "tester", "releaser", "scale"}
 STACKS = "JavaScript TypeScript Angular React Next.js Rust Python Java Kotlin Flutter Electron Go Swift C# Vue Svelte PHP Ruby".split()
 
@@ -70,11 +71,25 @@ def validate_manifest(path):
 def catalog(root):
     doc = read(root / "skills/ingenify/references/flows.json")
     check_flows(doc)
-    return PUBLIC | SUPPORT | {s["skill"] for flow in doc["flows"].values() for s in flow["steps"]}
+    names = ROUTERS | SUPPORT | {s["skill"] for flow in doc["flows"].values() for s in flow["steps"]}
+    index = read(root / DIRECTORY)
+    require(isinstance(index, dict) and set(index) == names, "Incomplete skill catalog")
+    for name, row in index.items():
+        require(isinstance(row, dict), f"Invalid skill catalog entry: {name}")
+        fields = {"needs"} if "needs" in row else {"group", "search", "example"}
+        require(set(row) == fields and
+                all(isinstance(s, str) and s.strip() and "\n" not in s for s in row.values()),
+                f"Invalid skill catalog entry: {name}")
+    require(ROUTERS <= direct_names(index), "Missing routers")
+    return index
+
+
+def direct_names(index):
+    return {name for name, row in index.items() if "needs" not in row}
 
 
 def validate_source(root):
-    names = catalog(root)
+    names = set(catalog(root))
     setup = root / "skills/setup-ingenify/SKILL.md"
     require({p.parent.name for p in (root/"skills").glob("*/SKILL.md")} == names | {"setup-ingenify"},
             "Unregistered or missing skill")

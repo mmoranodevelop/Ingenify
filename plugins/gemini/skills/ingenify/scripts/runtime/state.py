@@ -6,6 +6,7 @@ from .board import check_outputs
 from .contracts import validate
 from .flow import FINAL, QUALITY, ROOT, require, steps_for
 from .storage import checksum, now, read, source_digest
+from .visual import require_frames, ui_expected, verify_capture, visual_result
 
 
 RECORD_ACTIONS = ("create", "read", "update", "delete")
@@ -118,6 +119,11 @@ def verify_shape(project, run):
     require(len(expected) == len(run["steps"]), "Missing steps")
     step_for(run, run["until"])
     require(run["brief"]["doing"] == run["goal"], "Goal change requires a new run")
+    if "scope" in run["brief"]:
+        scope = run["brief"]["scope"]
+        require(isinstance(scope, dict) and scope.get("reason") in ("complex", "ambiguous", "high-impact", "explicit")
+                and scope.get("through") == run["until"] and scope.get("goal") == run["goal"],
+                "Scope differs from the accepted goal or stop")
     if run["flow"] == "new-project" and step_for(run, "outcome")["status"] != "passed":
         require(run["needs_ui"] is None, "Premature interface decision")
     if run["status"] == "completed":
@@ -138,9 +144,13 @@ def persist(project, run):
     project.save("run.json", run)
 
 
-def start(project, flow, route, goal, until="security", pr=False, migrating=False):
+def start(project, flow, route, goal, until="security", pr=False, migrating=False, *,
+          scope_reason=None, approved_through=None):
     require(not project.state("run.json").exists() or migrating, "Archive or resume the active run first")
     require(goal.strip(), "Supply the purpose")
+    if scope_reason or approved_through:
+        require(scope_reason in ("complex", "ambiguous", "high-impact", "explicit")
+                and approved_through == until, "Wait for approval of the current scope")
     steps = steps_for(flow, route, pr)
     require(any(s["id"] == until and s["status"] != "skipped" for s in steps), "Invalid stop point")
     if not project.state("project.json").exists():
@@ -151,6 +161,8 @@ def start(project, flow, route, goal, until="security", pr=False, migrating=Fals
     run["brief"] = {"doing": goal, "skills": [s["skill"] for s in steps[:steps.index(step_for(run, until))+1]
                                                if s["status"] != "skipped"],
                     "output": f"Verified evidence through {until}"}
+    if scope_reason:
+        run["brief"]["scope"] = {"reason": scope_reason, "through": until, "goal": goal}
     for path in ("product", "architecture", "engineering", "releases",
                  *(f"runs/{run['id']}/{d}" for d in ("reports", "decisions", "evidence"))):
         project.state(path).mkdir(parents=True, exist_ok=True)
@@ -188,6 +200,8 @@ def invalidate(run, key, reason):
     for s in tail:
         if s["status"] not in {"pending", "skipped"}:
             s.update(status="stale", reason=reason)
+    if any(s["id"] in {"baseline", "repro"} for s in tail):
+        run["needs_ui"] = None
     if any(s["id"] == "outcome" for s in tail):
         run["needs_ui"] = None
         step_for(run, "interface").update(status="pending")
@@ -232,6 +246,10 @@ def load_run(project, expect=None):
                 check_outputs(project, e["report"]["tasks"])
             if key in ("test", "pr") or (key == "baseline" and run["route"] != "feature"):
                 require(e["checks"] and all(c["exit"] == 0 for c in e["checks"]), "Missing passing command")
+            if key in {"baseline", "repro"}:
+                require(e["report"].get("needs_ui") is run["needs_ui"], "UI decision changed")
+            if key == "ci" and ui_expected(run, e["report"]):
+                require_frames(e["report"])
             if key == "test":
                 check = e["checks"][0]
                 require(check.get("executed", 0) > 0 and check.get("failed") == 0, "Missing test counts")
@@ -249,8 +267,14 @@ def load_run(project, expect=None):
                             "Missing receipt source")
                 if "operation_traces" in ci:
                     require(trace_results(project, ci) == check.get("operation_traces"), "Invalid trace summary")
-                if e["report"].get("surface") == "ui":
-                    require(e["report"].get("visual_checked") is True, "Missing UI verification")
+                if ui_expected(run, ci) or e["report"].get("surface") == "ui":
+                    require(e["report"].get("surface") == "ui" and e["report"].get("visual_checked") is True,
+                            "Missing UI verification")
+                    targets = require_frames(ci)
+                    measured = check.get("visual_frames")
+                    require(visual_result(targets, measured) == measured, "Visual results changed")
+                    for case, frame in targets.items():
+                        verify_capture(project.local(ci["case_artifacts"][case]), frame["viewport"])
             if key in ("red", "repro"):
                 require(e["checks"] and 0 < e["checks"][0]["exit"] < 126, "Missing reproduction")
             if key == "deploy":
@@ -271,7 +295,7 @@ def load_run(project, expect=None):
     return run
 
 
-def control(project, action, run, until=None, step=None):
+def control(project, action, run, until=None, step=None, *, approved_through=None):
     if action == "pause":
         require(run["status"] == "active", "Only an active run can pause")
         run["status"] = "paused"
@@ -279,9 +303,17 @@ def control(project, action, run, until=None, step=None):
         run["status"] = "cancelled"
     elif action == "resume":
         require(run["status"] != "cancelled", "Cancelled run")
+        scope = run["brief"].get("scope")
+        if approved_through is not None:
+            require(approved_through == until, "Approval must match the new stop")
         if until:
             end = step_for(run, until)
             require(end["status"] != "skipped", "Cannot stop at skipped step")
+            if scope and until != scope["through"]:
+                require(approved_through == until, "Reconfirm the revised scope before changing the stop")
+            if approved_through:
+                run["brief"]["scope"] = {"reason": scope["reason"] if scope else "explicit",
+                                          "through": until, "goal": run["goal"]}
             run["until"] = until
             run["brief"]["skills"] = [s["skill"] for s in run["steps"][:run["steps"].index(end)+1]
                                       if s["status"] != "skipped"]

@@ -35,7 +35,7 @@ Open `build/adoption/report.md`. A daily UTC snapshot in `build/adoption/YYYY-MM
 
 ## Local verification for a user or team
 
-From the checkout, run `python3 scripts/install.py status` with the original location flags. It verifies the installed files. Restart the client and confirm it lists both skills. To see the saved run counts for a project you control, run this command.
+From the checkout, run `python3 scripts/install.py status` with the original location flags. It verifies the installed files. Restart the client and confirm it lists the expected Ingenify skills. To see the saved run counts for a project you control, run this command.
 
 ```sh
 python3 scripts/usage.py --project /path/to/project

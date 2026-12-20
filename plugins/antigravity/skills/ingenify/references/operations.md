@@ -19,6 +19,16 @@ python3 "$IG" run migrate
 
 These are independent examples. Start takes FLOW ROUTE GOAL and optional --until STEP and --pr. A request to ship through a PR uses --pr --until deploy. No remote PR is assumed. The default stop is security. Use migrate once on a 0.1.0 project, read the archived original and confirm the inferred route before resume. Archive a paused or completed cursor before switching goals. Use --expect SEQUENCE before a command if multiple editors have access. Inspect status again on conflicts. Status recomputes staleness without writing.
 
+## Scope and resumption
+
+For an approved project execution that needed confirmation, use the accepted summary (including exclusions and observable checks) as GOAL. Supply `--scope-reason complex`, `ambiguous`, `high-impact` or `explicit` and `--approved-through STEP` matching `--until STEP` on run start. Only supply these after the user's actual reply. These flags record the operator's attestation. They cannot authenticate the speaker or authorize release. Do not store transcripts or sensitive details.
+
+Resume the same run without asking again if the goal and stop are unchanged. After the user approves a changed stop use `run resume --until STEP --approved-through STEP`. A changed goal needs a newly agreed run. Do not modify previous work to force a match. Clear low-impact starts and older unscoped runs keep their original syntax. For a clarification, plan or chat-only request, use no runtime commands.
+
+## Editorial comparison
+
+`python3 "$IG" writing-check before.md after.md` reads two UTF-8 files within the project. It returns counts of additions and removals for code blocks, inline literals, links, placeholders, flags and common numeric quantities. Inspect `review_required` in the output. A zero exit means comparison completed. Confirm wording, negations, links and sources separately.
+
 ## Evidence
 
 Use `run next` to read the next assignment without changing state. It rechecks evidence, provides the installed procedure and role paths, the revision, sequence and report destination, and withholds assignments when the run is paused, cancelled, complete or needs intervention. A stale step needs new evidence. Role instructions in a client without native agents are local guidance. For an independent check use a different authorized reviewer. Only the lead can submit a report, for example `python3 "$IG" --expect 1 evidence idea .ingenify/runs/RUN_ID/reports/idea.json`.
@@ -32,12 +42,12 @@ Use the next step from status. Read its procedure and produce a distinct UTF-8 J
 | experiment | hypothesis, method, metric, threshold, duration, decision. Before building, demand_status supported or risk_accepted, and basis |
 | strategy, economics, price | Respectively customer/value/channel, revenue/costs/scenarios, payer/unit/hypothesis |
 | scope, outcome | included/excluded/backlog/acceptance, then user/task/metric/activation/needs_ui (boolean) |
-| interface | journey, accessibility, states, audit_passed true and nonempty structure.md, tokens.css and mockup.html together in inputs |
+| interface | journey, accessibility, direction, decisions (two or more distinct design choices), states (observations keyed by ideal, empty, loading, error and overflow), audit_passed true and nonempty structure.md, tokens.css and mockup.html together in inputs |
 | architecture | profiles, contracts, persistence, tradeoffs, decision, why, optional shape and valid_while |
 | repro, red, cause | observed and expected for both failing checks. location and mechanism for cause |
 | baseline | contract, acceptance and route-specific fields from change-design. For migration supply transition with source, destination and cutover |
 | plan, implement | version 1 and tasks per skills/ingenify/schemas/board.json in the plugin. Preserve the plan file unchanged |
-| ci | pipeline, build, tests, inputs containing the workflow or local verification script. For responsive work bind visual_frames per `skills/ingenify/references/procedures/interface-design/references/measurement.md` |
+| ci | pipeline, build, tests, inputs containing the workflow or local verification script. For all UI work declare surface ui and bind visual_frames per `skills/ingenify/references/procedures/interface-design/references/measurement.md` |
 | test | behaviors keyed by task id, surface, visual_checked for UI, comparison and target_met for measured changes. List differing reproduction commands in rerun as an array of argv arrays. After review pass --rerun repro and/or --rerun red before the command delimiter |
 | review | independent true, reviewer, findings, blocking count |
 | security | controls, risks, critical and blocking counts |
@@ -60,7 +70,7 @@ Supply a reviewed command after -- for repro, red, test, pr and non-feature base
 
 ## Command results
 
-For a journey across hosts or devices declare `"required_cases":["native-create","viewer-read","revoke"]` in the CI report before testing. The runner must emit `{"executed":3,"failed":0,"cases":{"native-create":"passed","viewer-read":"passed","revoke":"passed"}}` for that example. The report alone cannot pass a case. UI results require visual_checked even on change routes.
+For a journey across hosts or devices declare `"required_cases":["native-create","viewer-read","revoke"]` in the CI report before testing. The runner must emit `{"executed":3,"failed":0,"cases":{"native-create":"passed","viewer-read":"passed","revoke":"passed"}}` for that example. The report alone cannot pass a case. UI results require visual_checked and measured visual_frames for both the CI target and test output even on change routes. A boolean alone fails. Declare needs_ui true in change baselines or bug reproduction reports for screens. Recapture all PNGs in the command. Keep per-frame keyboard and reduced-motion checks, PNGs, viewport geometry and digests for the tested revision. Reopen CI to add missing targets.
 
 To bind the native result to a file, also declare `"case_artifacts":{"native-create":".ingenify/receipts/creation.json"}` in CI. Use distinct project-relative paths for any subset of required cases. After checking their contents, add `artifacts` to the runner's final JSON with the same keys and lowercase SHA-256 hex digests of the exact bytes. Missing, empty or mismatched files fail verification. Later file changes reopen the test. Digest checks establish continuity. The runner must still check the host, request, result and expected behavior. Never include credentials in a receipt.
 

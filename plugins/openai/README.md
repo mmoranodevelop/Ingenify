@@ -17,6 +17,8 @@ Open a new conversation in your project and choose a skill. Ask in your own lang
 - **ingenify** — “Two requests can reserve the last item. Find the cause without editing any files.”
 - **ingenify-scale** — “Compare a conditional database update with row locking. Consider correctness, throughput, and implementation cost.”
 
+Search for **Ingenify** or ask “List the Ingenify skills for my task.” Select **clarify-request** to confirm the brief, **interface-design** for a prototype, **writing** for editing prose or **plain-code** for code cleanup. Standalone requests stop at the chosen result. A project workflow reuses these procedures and checks the evidence before advancing.
+
 Starting a product? Ask **ingenify** to test a demand assumption, scope an MVP, or prototype the first user journey.
 
 ## Requirements and control

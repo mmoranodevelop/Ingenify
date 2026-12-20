@@ -3,11 +3,11 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { PassThrough } from 'node:stream';
 import { pick } from '../cli/selection.mjs';
-import { mkdtempSync, rmSync, existsSync, readFileSync, mkdirSync, writeFileSync, symlinkSync, cpSync } from 'node:fs';
+import { mkdtempSync, rmSync, existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync, symlinkSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { client, manage, version } from '../cli/manage.mjs';
+import { client, directory, manage, version } from '../cli/manage.mjs';
 
 const cli = fileURLToPath(new URL('../cli/ingenify.mjs', import.meta.url));
 function fixture(t) {
@@ -30,6 +30,42 @@ test('no changes before a choice, reject untrusted options', t => {
   assert.throws(() => run(home, ['--only','../home','--yes']), /Clients/);
   assert.throws(() => run(home, ['--all','--only','portable']), /Clients/);
   assert.equal(existsSync(c.base), false);
+});
+
+test('the offline catalog finds individual skills by goal without installing', t => {
+  const home = fixture(t);
+  const hits = run(home, ['skills', 'unslop']);
+  assert.match(hits, /· writing —/);
+  assert.match(hits, /· plain-code —/);
+  assert.match(run(home, ['skills', 'mockup']), /· interface-design —/);
+  for (const term of ['ui/ux','accessibilita','ingenify:interface-design','ingenify-interface-design']) {
+    assert.match(run(home, ['skills', term]), /1 direct skill\nDesign · interface-design —/);
+  }
+  assert.match(run(home, ['skills', 'chiarisci', 'prompt']), /· clarify-request —/);
+  assert.match(run(home, ['skills', 'no-such-tool']), /0 direct skills/);
+  assert.doesNotMatch(run(home, ['skills']), /· independent-review —/);
+  assert.ok(!existsSync(join(home,'.ingenify-tools')));
+});
+
+test('portable catalog avoids generic names and preserves unrelated skills', t => {
+  const home = fixture(t);
+  const c = client('portable', home);
+  const other = join(c.skills, 'writing');
+  mkdirSync(other, { recursive: true });
+  writeFileSync(join(other, 'SKILL.md'), 'owned by someone else');
+  manage(c, 'install');
+  for (const [skill, row] of Object.entries(directory)) {
+    const name = ['ingenify', 'ingenify-scale'].includes(skill) ? skill : 'ingenify-' + skill;
+    const file = join(c.skills, name, 'SKILL.md');
+    assert.equal(existsSync(file), !row.needs, name);
+    if (!row.needs) assert.ok(readFileSync(file, 'utf8').includes('name: ' + name + '\n'));
+  }
+  manage(c, 'uninstall');
+  assert.equal(readFileSync(join(other, 'SKILL.md'), 'utf8'), 'owned by someone else');
+  assert.deepEqual(readdirSync(c.skills), ['writing']);
+  mkdirSync(join(c.skills, 'ingenify-writing'));
+  assert.throws(() => manage(c, 'install'), /Existing portable skill/);
+  assert.ok(!existsSync(join(c.skills, 'ingenify')));
 });
 
 test('portable installation outlives npx, preserves user data and validates upgrades', t => {

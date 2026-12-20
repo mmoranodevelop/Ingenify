@@ -1,6 +1,12 @@
-# Candidate evaluation · 16 December 2026
+# Ingenify evaluation
 
-## What the routing test measured
+## Catalog and quality regression checks · 1.3.0
+
+The reference is the local `v1.2.0` tag. Ingenify 1.3.0 exposes 31 skills per native package, up from two. The two installers also register 31 portable names. Compare a trusted checkout of that tag with the current tree using `python3 -B tests/hosts/upgrade.py PATH_TO_1_2_0`. It creates temporary profiles and checks that another provider’s writing skill survives the upgrade and removal.
+
+For the same change route, the old test accepted a passing command plus `visual_checked=true` without any frames. The new negative test rejects this case before executing a verification command. The new browser fixture freezes target rectangles separately from the page and tests the bundled runtime. Its three viewports cover selection, loading, conflict recovery, keyboard focus, a 500-row list, token propagation, zoom and reduced motion. A changed screenshot reopens the test. The [editorial pairs](../tests/scenarios/editorial.json) exercise literal preservation and deliberate changes for review. These are reproducible engineering checks. Assess tone, visual quality and semantic equivalence with a human reviewer.
+
+## What the routing test measured · 16 December 2026
 
 One ephemeral Codex CLI 0.147.0 session classified independent Italian and English prompts using the entry skill and routing instructions. Labels were fixed before scoring. The session saw the label vocabulary and prompts, with expected answers held back. This measures classification in a batch. It cannot predict completion rates, activation of the installed plugin or authorization behavior.
 
@@ -12,7 +18,7 @@ One ephemeral Codex CLI 0.147.0 session classified independent Italian and Engli
 
 The extended run reached **33/34 (97.1%)** in 11.5 seconds, with 19,254 input and 366 output tokens reported by the CLI. This includes cases used during iteration. The runtime now requires an explicit source, destination and cutover before a migration baseline command. This guard was added after the classification test.
 
-## Engineering comparison
+## Engineering comparison · 16 December 2026
 
 These results cover the baseline and two Ingenify sessions from the blinded evaluation. Each read-only Codex session received the same [three synthetic problems](../tests/scenarios/engineering.json) in one batch. The CLI used its default model and low reasoning effort. The exact model identifier was not recorded. The candidate results predate the performance changes.
 
@@ -39,9 +45,10 @@ python3 -B scripts/demo.py
 TOOLS=$(mktemp -d)
 npm install --prefix "$TOOLS" --ignore-scripts --no-audit --no-fund playwright-core@1.66.0 axe-core@4.14.1
 NODE_PATH="$TOOLS/node_modules" node tests/hosts/browser.cjs
+NODE_PATH="$TOOLS/node_modules" python3 -B tests/hosts/visual.py
 ```
 
-The test writes two screenshots under `build/`. The server binds to loopback and exits after the test. The browser test is separate from the delivery checks. The native demo stages a local CLI artifact. The opt-in container case runs the CLI inside a network-isolated container, checks its version and reservation behavior and removes the container.
+The bakery test writes two screenshots under `build/`. The museum booking test writes three under `build/booking/`. The server binds to loopback and exits after the test. The browser test is separate from the delivery checks. The native demo stages a local CLI artifact. The opt-in container case runs the CLI inside a network-isolated container, checks its version and reservation behavior and removes the container.
 
 ```sh
 docker build --quiet --tag ingenify-boxes:local-test tests/fixtures/boxes

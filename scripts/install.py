@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install both portable Ingenify skills from a trusted checkout. No network or provider CLI."""
+"""Install the portable Ingenify catalog from a trusted checkout. No network or provider CLI."""
 import argparse
 import hashlib
 import json
@@ -10,13 +10,19 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-from check_plugin import PUBLIC
+from check_plugin import ROUTERS, catalog, direct_names
 from package import content, inventory
 from runtime.flow import ROOT, require
 from runtime.storage import read
 
 RECEIPT = ".ingenify-install.json"
-NAMES = sorted(PUBLIC)
+
+
+def portable_name(name):
+    return name if name in ROUTERS else "ingenify-" + name
+
+
+NAMES = sorted(map(portable_name, direct_names(catalog(ROOT))))
 
 
 def fingerprint(folder):
@@ -39,14 +45,16 @@ def prepare(stage):
     destinations = {source: name for name, source in files.items()}
     for name, source in files.items():
         if name.startswith("skills/"):
-            dest = stage / name.removeprefix("skills/")
+            _, skill, tail = name.split("/", 2)
+            dest = stage / portable_name(skill) / tail
         elif name in ("LICENSE", "NOTICE", "PRIVACY.md"):
             dest = stage / "ingenify" / name
         else:
             continue
         data = content(ROOT, source, destinations, "openai")
         if dest.name == "SKILL.md":
-            data = data.replace(b"the installed plugin root", b"the directory containing this skills/ folder")
+            data = data.replace(f"name: {skill}\n".encode(), f"name: {portable_name(skill)}\n".encode(), 1)
+            data = data.replace(b"the installed plugin root", b"the parent of this shared skills directory")
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
     for name in NAMES:
@@ -68,22 +76,23 @@ def inspect(base):
         require(marker.is_file() and read(marker) == {"skill": name, "format": 1, "sha256": actual},
                 f"Unmanaged or edited skill. Back it up and move it aside first: {folder}")
         present.append(name)
-    require(not present or present == NAMES, "Incomplete install. Inspect both skill folders before retrying.")
-    return bool(present)
+    legacy = set(present) == ROUTERS and not (base / "ingenify/references/catalog.json").exists()
+    require(not present or present == NAMES or legacy, "Incomplete install. Inspect all skill folders before retrying.")
+    return present
 
 
-def replace_pair(base, work, existing, remove):
+def replace_skills(base, work, existing, remove):
     # Rename on one filesystem. Preserve backups if rollback itself is interrupted.
     moved, installed = [], []
     try:
         for name in NAMES:
-            if existing:
+            if name in existing:
                 (base / name).rename(work / ("old-" + name))
                 moved.append(name)
             if not remove:
                 (work / name).rename(base / name)
                 installed.append(name)
-        require(inspect(base) == (not remove), "Installation check failed")
+        require(inspect(base) == ([] if remove else NAMES), "Installation check failed")
     except BaseException:
         for name in reversed(installed):
             (base / name).rename(work / name)
@@ -101,7 +110,7 @@ def manage(base, action):
             "Choose a destination outside the source and packaged skills")
     if action == "status":
         require(inspect(base), "No managed installation here")
-        return "Verified both installed skills"
+        return "Verified installed skills"
     if action == "remove" and not base.exists():
         return "Already absent"
     base.mkdir(parents=True, exist_ok=True)
@@ -117,13 +126,12 @@ def manage(base, action):
             if action != "remove":
                 prepare(work)
                 if existing:
-                    if all(fingerprint(base / n) == fingerprint(work / n) for n in NAMES):
+                    if existing == NAMES and all(fingerprint(base / n) == fingerprint(work / n) for n in NAMES):
                         return "Already current"
                     require(action == "update", "A different copy exists. Use update to replace it.")
-            replace_pair(base, work, existing, action == "remove")
-            for name in NAMES:
-                if existing:
-                    shutil.rmtree(work / ("old-" + name))
+            replace_skills(base, work, existing, action == "remove")
+            for name in existing:
+                shutil.rmtree(work / ("old-" + name))
         finally:
             if any((work / ("old-" + name)).exists() for name in NAMES):
                 print(f"Retained backups in {work}", file=sys.stderr)
@@ -150,7 +158,7 @@ def main():
         base = args.dir or root / (".claude" if args.claude else ".agents") / "skills"
         print(f"{manage(base, args.action)} in {base.expanduser().absolute()}")
         if args.action != "remove":
-            print("Restart your client. Look for ingenify and ingenify-scale. Try: "
+            print("Restart your client. Search for ingenify or ingenify-writing. Try: "
                   "Use Ingenify to review this diff without editing files.")
     except (ValueError, KeyError, OSError) as exc:
         sys.exit(f"Ingenify: {exc}")

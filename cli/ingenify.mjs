@@ -3,7 +3,7 @@ import { existsSync, realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { parseArgs } from 'node:util';
-import { client, describe, manage, version } from './manage.mjs';
+import { client, describe, directory, manage, version } from './manage.mjs';
 import { executable, hosts, python } from './hosts.mjs';
 import { ask, pick, targets } from './selection.mjs';
 
@@ -11,6 +11,7 @@ const names = Object.keys(hosts);
 const help = [
   'Ingenify ' + version + ' · engineering workflows for your coding assistant',
   'ingenify [install|doctor|update|uninstall] [--only CLIENT,... | --all] [--yes] [--dry-run]',
+  'ingenify skills [search terms]   Search the bundled catalog without installing anything.',
   'Clients: ' + names.join(', '),
   'No arguments opens a multi-select menu. Space toggles a client, A selects all, Enter reviews.',
   'Use --only codex,claude or repeat --only. Use --all for every detected native client.',
@@ -32,6 +33,18 @@ function groupSharedRegistry(selected, home) {
   return selected.filter(n => !['cursor','grok'].includes(n) || n === owner);
 }
 
+function showSkills(words) {
+  const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const tokens = normalize(words.join(' ')).split(/[\s/:]+/).filter(Boolean);
+  const hits = Object.entries(directory).filter(([name, row]) =>
+    !row.needs && tokens.every(term => normalize('ingenify ' + name + ' ingenify-' + name + ' ' +
+      row.group + ' ' + row.search + ' ' + row.example).includes(term)));
+  console.log('Ingenify · ' + hits.length + (hits.length === 1 ? ' direct skill' : ' direct skills'));
+  for (const [name, row] of hits) console.log(row.group + ' · ' + name + ' — ' + row.example);
+  if (!hits.length) console.log('Try ingenify skills without a filter.');
+  console.log('Portable shortcuts use ingenify- before the name. The main entries stay ingenify and ingenify-scale.');
+}
+
 async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     only: { type: 'string', multiple: true }, all: { type: 'boolean' }, yes: { type: 'boolean', short: 'y' },
@@ -40,6 +53,7 @@ async function main() {
   if (values.help) return console.log(help);
   if (values.version) return console.log(version);
   const action = positionals[0] ?? 'install';
+  if (action === 'skills' && !Object.keys(values).length) return showSkills(positionals.slice(1));
   if (!['doctor', 'install', 'update', 'uninstall'].includes(action) || positionals.length > 1 ||
       (values.only && values.all)) throw Error(help);
 
@@ -83,7 +97,7 @@ async function main() {
     if (selected.length > 1) console.error('Needs attention: ' + failed.join(', '));
   }
   if (['install','update'].includes(action) && failed.length < selected.length) {
-    console.log('Restart the installed clients. Try “Use Ingenify to review this diff without editing files.”');
+    console.log('Restart the installed clients. Search for Ingenify or run npx ingenify skills mockup. Try “Show me the Ingenify skills for code review.”');
     if (selected.includes('claude') && !failed.includes('claude')) console.log('Claude Code: /ingenify:ingenify followed by your goal.');
   }
 }

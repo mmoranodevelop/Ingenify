@@ -60,6 +60,7 @@ jobs:
         run: |
           node --test tests/cli.test.mjs
           test "$(npx --offline --yes "file:$PWD/build/release/ingenify.tgz" --version)" = "$(node -p 'require("./package.json").version')"
+          npx --offline --yes "file:$PWD/build/release/ingenify.tgz" skills mockup | grep -F 'interface-design'
           mkdir -p "$RUNNER_TEMP/skills-test"
           cd "$RUNNER_TEMP/skills-test"
           npx --yes skills@1.11.0 add "$GITHUB_WORKSPACE" --skill '*' --agent codex --copy --yes --json

@@ -1,6 +1,6 @@
 # Writing
 
-Use this file for code names, comments, pull request text, and docs the flow writes.
+Use this file for code names and comments. For prose, documentation and PR text use `skills/ingenify/references/procedures/writing/procedure.md` and its editorial pass.
 
 Write in the present tense. Address the reader as you. Put one action in each instruction.
 

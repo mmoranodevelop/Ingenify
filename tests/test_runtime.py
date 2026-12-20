@@ -142,11 +142,16 @@ class Runs(Sandbox):
                     for k,f in frames.items()}
         result = json.dumps(dict(executed=2, failed=0, cases=dict.fromkeys(files,"passed"),
                                  artifacts=digests, visual_frames=measured))
-        self.send("test", [PY, "-c", f"print({result!r})"], surface="ui", visual_checked=True)
+        with self.assertRaisesRegex(ValueError, "Stale screenshot"):
+            self.send("test", [PY, "-c", f"print({result!r})"], surface="ui", visual_checked=True)
+        capture = f"from pathlib import Path\nfor p in {list(files.values())!r}: Path(p).write_bytes(Path(p).read_bytes())"
+        self.send("test", [PY, "-c", f"{capture}\nprint({result!r})"], surface="ui", visual_checked=True)
         render(self.p, load_run(self.p))
         snapshot = self.p.state("dashboard.html").read_text()
         self.assertIn("Responsive layout", snapshot)
         self.assertEqual(snapshot.count("0 CSS px"), 2)
+        self.p.local(files["logo"]).write_bytes(b"edited")
+        self.assertEqual(next_step(load_run(self.p))["id"], "test")
 
     def test_visual_capture_size_matches_the_declared_viewport(self):
         import struct
@@ -161,7 +166,9 @@ class Runs(Sandbox):
 
     def test_mockup_requires_the_full_design_set(self):
         from runtime.evidence import check_report
-        report = dict(summary="Design", journey="Choose", accessibility="Focus", states="Ready",
+        report = dict(summary="Design", journey="Choose", accessibility="Focus",
+                      direction="Booking for commuters", decisions=["Total before action", "Persistent time"],
+                      states=dict(ideal="Done", empty="No slots", loading="Pending", error="Retry", overflow="Wrap"),
                       audit_passed=True, inputs=["structure.md", "tokens.css", "other"])
         for path in report["inputs"]:
             (self.root / path).write_text("demo")
@@ -170,6 +177,9 @@ class Runs(Sandbox):
         report["inputs"][-1] = "mockup.html"
         (self.root / "mockup.html").write_text("<main>Demo</main>")
         check_report(self.p, {}, "interface", report)
+        for change in (dict(states="Ready"), dict(decisions=["same", " Same "]), dict(direction="")):
+            with self.assertRaisesRegex(ValueError, "design audit"):
+                check_report(self.p, {}, "interface", dict(report, **change))
 
     def test_responsive_frame_contract(self):
         from runtime.evidence import check_report, visual_result
@@ -284,7 +294,32 @@ class Runs(Sandbox):
         self.reach("test")
         with self.assertRaisesRegex(ValueError, "UI verification"):
             self.send("test", PASS, surface="ui", visual_checked=False)
-        self.send("test", PASS, surface="ui", visual_checked=True)
+        with self.assertRaisesRegex(ValueError, "visual_frames"):
+            self.send("test", PASS, surface="ui", visual_checked=True)
+
+    def test_change_ui_declared_before_ci(self):
+        self.begin("change", "bug", "security")
+        self.send("repro", BAD, needs_ui=True)
+        self.send("cause")
+        self.send("red", BAD)
+        self.reach("ci")
+        with self.assertRaisesRegex(ValueError, "visual_frames"):
+            self.send("ci", surface="ui")
+        with self.assertRaisesRegex(ValueError, "Conflicting"):
+            self.send("ci", surface="cli")
+        control(self.p, "invalidate", load_run(self.p), step="repro")
+        self.assertIsNone(load_run(self.p)["needs_ui"])
+
+    def test_capture_rejects_header_only_and_corrupt_png(self):
+        from runtime.visual import verify_capture
+        import struct
+        png = (ROOT / "assets/icon.png").read_bytes()
+        viewport = list(struct.unpack(">II", png[16:24]))
+        path = self.root / "frame.png"
+        for data in (png[:24], png[:-1], png + b"oops", png[:56] + bytes([png[56]^1]) + png[57:]):
+            path.write_bytes(data)
+            with self.assertRaisesRegex(ValueError, "PNG"):
+                verify_capture(path, viewport)
 
     def test_required_cases_cannot_be_skipped_or_claimed_by_report(self):
         self.begin("change", "release", "security")

@@ -2,7 +2,6 @@
 import json
 import math
 import statistics
-import struct
 import subprocess
 import uuid
 from urllib.parse import urlparse
@@ -13,6 +12,7 @@ from .flow import QUALITY, require
 from .state import (RECORD_ACTIONS, TRACE_ACTIONS, demand_confirmed, next_step, persist, proof,
                     step_for, trace_results)
 from .storage import checksum, now, read, source_digest
+from .visual import captures, require_frames, ui_expected, verify_capture, visual_result
 
 FIELDS = {
     "idea": "recommendation buyer problem",
@@ -73,45 +73,6 @@ def run_command(project, argv, timeout=600, capture=False, env=None):
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ValueError(f"Command unavailable or timed out: {argv[0]}") from exc
     return {"argv": argv, "exit": p.returncode}, p.stdout
-
-
-def geometry(frame):
-    require(isinstance(frame, dict), "Expected a visual frame")
-    viewport, boxes = frame.get("viewport"), frame.get("boxes")
-    require(isinstance(viewport, list) and len(viewport) == 2 and
-            all(type(n) is int and 0 < n <= 32768 for n in viewport), "Invalid viewport")
-    require(isinstance(boxes, dict) and boxes, "Missing landmark boxes")
-    for name, rect in boxes.items():
-        require(name.strip() and isinstance(rect, list) and len(rect) == 4 and
-                all(type(n) in (float, int) and -1e7 < n < 1e7 for n in rect) and
-                rect[2] > 0 and rect[3] > 0, "Invalid landmark box")
-    return viewport, boxes
-
-
-def visual_result(targets, measurements):
-    require(isinstance(measurements, dict), "Missing visual measurements")
-    result = {}
-    for name, spec in targets.items():
-        actual = measurements.get(name)
-        viewport, boxes = geometry(actual)
-        require(viewport == spec["viewport"] and boxes.keys() == spec["boxes"].keys(),
-                f"Wrong viewport or landmarks for {name}")
-        require(type(actual.get("overflow_px")) in (float, int) and actual["overflow_px"] == 0
-                and actual.get("reduced_motion_checked") is True and actual.get("keyboard_checked") is True,
-                f"Overflow or incomplete interaction checks for {name}")
-        delta = max(abs(a - b) for k, rect in boxes.items() for a, b in zip(rect, spec["boxes"][k]))
-        require(delta <= spec["tolerance"], f"Layout drift in {name} ({delta:g} CSS px)")
-        result[name] = dict(viewport=viewport, boxes=boxes, max_delta=delta,
-                            overflow_px=0, reduced_motion_checked=True, keyboard_checked=True)
-    return result
-
-
-def verify_capture(source, viewport):
-    with source.open("rb") as stream:
-        header = stream.read(24)
-    require(len(header) == 24 and header[:16] == b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" and
-            list(struct.unpack(">II", header[16:])) == viewport,
-            "Expected a PNG viewport capture at one device pixel per CSS pixel")
 
 
 def measured_result(project, run, key, report, check, out):
@@ -209,9 +170,17 @@ def check_report(project, run, key, report):
         if run["until"] != key:
             require(demand_confirmed(report, run["until"]),
                     "Record demand evidence or explicit founder acceptance")
-    if key == "outcome":
+    if key == "outcome" or (key in {"baseline", "repro"} and "needs_ui" in report):
         require(type(report.get("needs_ui")) is bool, "needs_ui must be boolean")
     if key == "interface":
+        states, decisions = report["states"], report.get("decisions")
+        require(isinstance(report.get("direction"), str) and report["direction"].strip()
+                and isinstance(decisions, list) and all(isinstance(d, str) and d.strip() for d in decisions)
+                and len({d.strip().casefold() for d in decisions}) >= 2,
+                "Incomplete design audit. Explain the direction and two distinct decisions")
+        require(isinstance(states, dict) and all(isinstance(states.get(k), str) and states[k].strip()
+                for k in ("ideal", "empty", "loading", "error", "overflow")),
+                "Incomplete design audit. Record five state observations")
         attached = {project.local(p) for p in paths}
         required = {"structure.md", "tokens.css", "mockup.html"}
         complete = any(all(file in attached and file.is_file() and file.stat().st_size
@@ -254,16 +223,9 @@ def check_report(project, run, key, report):
                     "Supply project-relative artifact paths")
             require(len({str(project.local(f)).casefold() for f in files.values()}) == len(files),
                     "Use a different artifact for each case")
-        if "visual_frames" in report:
-            frames = report["visual_frames"]
-            require(isinstance(frames, dict) and frames and set(frames) <= set(report.get("case_artifacts", {})),
-                    "Bind each visual frame to a required screenshot")
-            widths = set()
-            for frame in frames.values():
-                widths.add(geometry(frame)[0][0])
-                require(type(frame.get("tolerance")) in (int, float) and 0 <= frame["tolerance"] <= 4,
-                        "Expected visual tolerance between 0 and 4 CSS px")
-            require(len(widths) >= 2, "Include narrow and wide visual frames")
+        if ui_expected(run, report):
+            require(report.get("surface", "ui") == "ui", "Conflicting CI surface")
+            require_frames(report)
         if "case_sources" in report:
             sources = report["case_sources"]
             require(isinstance(sources, dict) and sources and set(sources) <= set(report.get("case_artifacts", {}))
@@ -298,8 +260,10 @@ def check_report(project, run, key, report):
                     case = traces[case].get("after")
     if key == "test":
         require(report.get("surface") in ("ui", "api", "cli", "service", "library"), "Exercise a real surface")
-        if run["needs_ui"] or report["surface"] == "ui":
+        ci = proof(project, run, "ci")["report"]
+        if ui_expected(run, ci) or report["surface"] == "ui":
             require(report["surface"] == "ui" and report.get("visual_checked") is True, "Missing UI verification")
+            require_frames(ci)
         tasks = proof(project, run, "plan")["report"]["tasks"]
         require(isinstance(report["behaviors"], dict) and all(report["behaviors"].values())
                 and set(report["behaviors"]) == {t["id"] for t in tasks}, "Missing acceptance coverage")
@@ -361,6 +325,8 @@ def record(project, run, step, report, checks, inputs):
     step.update(status="passed", evidence=filename, digest=checksum(project.state(filename)))
     step.pop("reason", None)
     step.pop("checks", None)
+    if key in {"baseline", "repro"}:
+        run["needs_ui"] = report.get("needs_ui")
     if key == "outcome":
         run["needs_ui"] = report["needs_ui"]
         ui = step_for(run, "interface")
@@ -392,6 +358,9 @@ def submit(project, run, key, report_path, argv=None, expected_exit=1, authorize
     try:
         if must_run:
             measured = key == "test" or (key == "baseline" and run["route"] == "performance")
+            if key == "test":
+                ci = proof(project, run, "ci")["report"]
+                before = captures(project, ci)
             check, out = run_command(project, argv, capture=key == "pr" or measured)
             checks.append(check)
             if key in ("red", "repro"):
@@ -416,7 +385,9 @@ def submit(project, run, key, report_path, argv=None, expected_exit=1, authorize
                             repeated, _ = run_command(project, original)
                             checks.append(repeated)
                             require(repeated["exit"] == 0, "Original reproduction still fails")
-                ci = proof(project, run, "ci")["report"]
+                after = captures(project, ci)
+                require(all(after.get(case) != stamp for case, stamp in before.items()),
+                        "Stale screenshot. Recapture every frame in the test command.")
                 for case, binding in ci.get("case_sources", {}).items():
                     require(source_digest(binding, lambda p: checksum(project.local(p))) == check["sources"][case],
                             "Receipt source changed during verification")

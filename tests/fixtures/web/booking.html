@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orari delle visite | Spazio Forma</title>
+<style>
+:root{--ink:#112f46;--chalk:#fff;--sea:#006b61;--action:var(--sea);--button-fill:var(--action)}
+:root[data-theme=dark]{--ink:#f4faff;--chalk:#102534;--sea:#85f3cf}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--chalk);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1120px,100% - 32px);margin:24px auto}
+header{min-height:56px;flex-wrap:wrap;border-block:2px solid;display:flex;align-items:center;justify-content:space-between}
+header strong{letter-spacing:-.03em;font-size:1.25rem}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.05;letter-spacing:-.045em;margin:36px 0 16px}
+section{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,1fr);gap:40px}
+h2{font-size:1.125rem;margin:20px 0 10px}
+button,input{font:inherit;color:inherit;background:inherit;border:1px solid;padding:10px 14px;min-height:48px}
+button{cursor:pointer;transition:transform .12s ease-out}
+button:active:enabled{transform:translateY(1px)}
+button:hover{box-shadow:inset 0 0 0 1px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+[aria-pressed=true],#book{background:var(--button-fill);color:var(--chalk)}
+[disabled]{text-decoration:line-through;cursor:default}
+label{display:block;margin-bottom:8px}
+input,#book{width:100%}
+#book{margin:16px 0 0;font-weight:650}
+#times{display:flex;gap:12px;flex-wrap:wrap}
+output{display:block;min-height:48px;padding-top:12px;font-weight:600}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:start;padding:12px 0;border-bottom:1px solid;vertical-align:top;overflow-wrap:anywhere}
+th:last-child,td:last-child{width:120px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:20px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active:enabled{transform:none}}
+</style>
+<main>
+<header><strong>Spazio Forma</strong>Simulazione</header>
+<h1>Prenota una visita</h1>
+<p>Ingresso gratuito sabato 12 giugno</p>
+<section aria-label="Prenotazione">
+<div><h2>Scegli un orario</h2>
+<div id="times"><button aria-pressed="true">10:00</button><button aria-pressed="false">11:00</button></div>
+<output aria-live="polite"></output></div>
+<div><label for="visitor">Nome</label><input id="visitor" autocomplete="off" value="Ada">
+<button id="book">Prenota alle 10:00</button></div>
+</section>
+<h2>Visite in programma</h2>
+<table aria-label="Visite in programma"><thead><tr><th>Percorso</th><th>Posti liberi</th></tr></thead><tbody></tbody></table>
+</main>
+<script>
+const statusLine = document.querySelector("output");
+const [first, second] = document.querySelectorAll("#times button");
+const book = document.querySelector("#book");
+function schedule(count) {
+  const rows = document.querySelector("tbody");
+  rows.replaceChildren();
+  if (!count) {
+    rows.insertRow().insertCell().textContent = "Nessuna visita in programma";
+  }
+  for (let i=0; i<count; i++) {
+    const row = rows.insertRow();
+    row.insertCell().textContent = count === 1 ? "La collezione permanente" : "Laboratorio".repeat(12);
+    row.insertCell().textContent = count === 1 ? "1" : "123456789";
+  }
+}
+schedule(1);
+for (const slot of [first, second]) slot.onclick = () => {
+  for (const other of [first, second]) other.setAttribute("aria-pressed", String(slot === other));
+  book.textContent = "Prenota alle " + slot.textContent;
+  book.disabled = false;
+};
+book.onclick = () => {
+  if (book.disabled) return;
+  const unavailable = first.getAttribute("aria-pressed") === "true";
+  book.disabled = true;
+  first.disabled = second.disabled = true;
+  statusLine.textContent = "Verifica in corso…";
+  setTimeout(() => {
+    if (unavailable) {
+      second.disabled = false;
+      first.setAttribute("aria-pressed", "false");
+      statusLine.textContent = "Orario esaurito. Scegli un altro orario.";
+      second.focus();
+    } else {
+      statusLine.textContent = "Visita confermata alle 11:00.";
+      book.hidden = true;
+      second.disabled = true;
+      statusLine.tabIndex = -1;
+      statusLine.focus();
+    }
+  }, 180);
+};
+</script>
+</html>

@@ -8,6 +8,6 @@ Report behaviors keyed by every task id, surface (ui, api, cli, service or libra
 
 Use the command summary contract in `skills/ingenify/references/operations.md`. Count executed cases with skipped tests excluded. For performance run the same benchmark against a distinct revision. Match the dataset, cache, workload and output, then compare medians with the agreed threshold.
 
-For responsive interfaces follow `skills/ingenify/references/procedures/interface-design/references/measurement.md`. Compare browser geometry against the approved narrow and wide frames, inspect keyboard focus, reduced motion and overflow, and submit measured visual_frames with the screenshot digests.
+For every UI surface write fresh viewport PNGs during the test command. The visual_checked flag alone cannot pass. Follow `skills/ingenify/references/procedures/interface-design/references/measurement.md`. Compare browser geometry against the approved narrow and wide frames, inspect keyboard focus, reduced motion and overflow, and submit measured visual_frames with the screenshot digests.
 
 For imported data, cross-device delivery or recorded host actions, apply “Verify independent observations” in `skills/ingenify/references/data-workflows.md`.

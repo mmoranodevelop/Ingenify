@@ -31,7 +31,7 @@ class Portable(unittest.TestCase):
     def test_installed_pair_resolves_paths_and_runs_offline(self):
         self.assertIn("Installed", self.cli())
         self.assertEqual(sorted(p.name for p in self.base.iterdir()), install.NAMES)
-        self.assertEqual(len(list(self.base.rglob("SKILL.md"))), 2)
+        self.assertEqual(len(list(self.base.rglob("SKILL.md"))), len(install.NAMES))
         for doc in self.base.rglob("*.md"):
             for name in re.findall(r"\x60(skills/[\w./-]+)\x60", doc.read_text(encoding="utf-8")):
                 self.assertTrue((self.base.parent / name).exists(), (doc, name))
@@ -109,7 +109,7 @@ class Portable(unittest.TestCase):
             self.assertTrue(install.inspect(self.base))
             self.assertEqual(list(self.base.rglob("added.md")), [])
             self.assertEqual(install.manage(self.base, "update"), "Updated")
-            self.assertEqual(len(list(self.base.rglob("added.md"))), 2)
+            self.assertEqual(len(list(self.base.rglob("added.md"))), len(install.NAMES))
             self.assertTrue(install.inspect(self.base))
 
     def test_local_counts_are_read_only_and_follow_restore(self):

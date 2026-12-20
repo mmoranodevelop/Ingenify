@@ -1,0 +1,14 @@
+[
+  {"before":"Questa straordinaria versione supporta Python `3.12+`.","after":"La versione supporta Python `3.12+`.","review":false},
+  {"before":"Do not change `--dry-run` or `{shop}`.","after":"Do not change `--dry-run` or `{shop}`.","review":false},
+  {"before":"Prenota per {name} a 15 €.","after":"Prenota per {user} a 15 €.","review":true},
+  {"before":"Run this.\n```sh\nnpm test\n```","after":"Run this.\n```sh\nnpm start\n```","review":true},
+  {"before":"See [guide](https://example.test/guide).","after":"Read [guide](https://example.test/other).","review":true},
+  {"before":"Anteprima con --dry-run.","after":"Anteprima.","review":true},
+  {"before":"No timing available.","after":"It takes 20 ms.","review":true},
+  {"before":"Experts report 99% satisfaction.","after":"We have no verified satisfaction data.","review":true},
+  {"before":"Retry after 120 ms.","after":"Retry after 120 s.","review":true},
+  {"before":"Piano da $45 al mese.","after":"Piano da €45 al mese.","review":true},
+  {"before":"Peso massimo 2 kg.","after":"Peso massimo 2 g.","review":true},
+  {"before":"Minimum 1.5 rem.","after":"Minimum 1.5 em.","review":true}
+]

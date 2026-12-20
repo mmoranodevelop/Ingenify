@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 · 20 December 2026
+
+- Find 31 skills in your client or search the local catalog with `npx ingenify skills`. Portable shortcuts use the Ingenify prefix.
+- Use `clarify-request` to confirm complex, ambiguous or high-impact work in the user's language. Translate only when asked.
+- Review documentation and interface copy with `writing`. Use `plain-code` to clean up code. Check literal changes separately from factual accuracy.
+- Use `interface-design` to plan responsive mockups and interactions. UI verification now requires fresh screenshots and measured layouts at two or more widths. Repeat older checks that relied on a flag alone.
+- Fix portable uninstall on macOS when two paths point to the same skills directory.
+
 ## 1.2.0 · 17 December 2026
 
 - Choose several clients in one terminal session. Select all detected native clients with A or `--all`, or list specific clients with `--only codex,claude`.

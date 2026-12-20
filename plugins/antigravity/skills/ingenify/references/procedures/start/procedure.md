@@ -1,5 +1,7 @@
 # Start
 
+Before acting apply `skills/ingenify/references/procedures/clarify-request/procedure.md` to the current request. Pause for a complex, ambiguous or high-impact request unless the same scope is already approved. Restate it in the user's language. Translate only on request. When paused, wait for explicit approval of the latest scope before project or run changes. Proceed directly for clear low-impact tasks. A request to explain or plan alone ends in chat. Do not repeat a settled check.
+
 Resolve the requested outcome first. Comparing multiple technical designs or implementations goes to design-contest, even for a new product. Reserve evaluate for commercial viability of a product idea. Deploying a current build onto a specified host is release regardless of packaging. Use migration when the request involves a transition from a previous system, data conversion or compatibility during a cutover. A destination by itself does not imply a migration.
 
 Match intent before inspecting a previous goal. Explain, investigate, review, status and catch-up are read-only unless the user separately requests an edit. Return findings in chat, no file writes or pending run. For investigation trace the call path and separate hypotheses from measured facts. For review rank concrete risks by severity with file, impact and verification. For a contest or split use `skills/ingenify-scale/SKILL.md`.

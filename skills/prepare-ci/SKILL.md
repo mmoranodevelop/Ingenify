@@ -10,6 +10,6 @@ Inspect the existing workflow, runtime versions, lockfiles, runner and release p
 
 Use a reviewed wrapper that emits the test counts required by `skills/ingenify/references/operations.md`. See `templates/ci/verify.py` for a Python example.
 
-For responsive handoffs freeze narrow and wide viewport rectangles before integration. Bind each visual_frames entry to a viewport PNG and follow `skills/interface-design/references/measurement.md`.
+For all UI changes declare surface ui and visual_frames. For responsive handoffs freeze narrow and wide viewport rectangles before integration. Bind each visual_frames entry to a viewport PNG and follow `skills/interface-design/references/measurement.md`.
 
 For imported data, cross-device delivery or recorded host actions, apply “Freeze the cases before integration” in `skills/ingenify/references/data-workflows.md`.

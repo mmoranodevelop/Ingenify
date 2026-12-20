@@ -21,6 +21,9 @@ def parser():
     cli.add_argument("--expect", type=int, help="Require this run sequence before writing")
     cmds = cli.add_subparsers(dest="cmd", required=True)
     cmds.add_parser("doctor")
+    editorial = cmds.add_parser("writing-check", help="Compare protected literals in two UTF-8 project files")
+    editorial.add_argument("original")
+    editorial.add_argument("revision")
     cmds.add_parser("validate")
     cmds.add_parser("dashboard")
     cmds.add_parser("metrics").add_argument("file")
@@ -31,9 +34,13 @@ def parser():
     begin.add_argument("goal")
     begin.add_argument("--pr", action="store_true")
     begin.add_argument("--until", default="security")
+    begin.add_argument("--scope-reason", choices=("complex", "ambiguous", "high-impact", "explicit"))
+    begin.add_argument("--approved-through", help="Record the stop explicitly accepted in conversation")
     for action in ("pause", "archive", "cancel", "migrate", "status", "next"):
         runs.add_parser(action)
-    runs.add_parser("resume").add_argument("--until")
+    resume = runs.add_parser("resume")
+    resume.add_argument("--until")
+    resume.add_argument("--approved-through", help="Reconfirm a changed stop for a scoped run")
     runs.add_parser("restore").add_argument("id")
     runs.add_parser("invalidate").add_argument("step")
     runs.add_parser("block").add_argument("reason")
@@ -62,6 +69,9 @@ def execute(args, command):
     require(not command or cmd == "evidence", "Unexpected trailing command")
     if cmd == "doctor":
         return doctor(p)
+    if cmd == "writing-check":
+        from runtime.writing import compare
+        return compare(*(p.local(name).read_text(encoding="utf-8") for name in (args.original, args.revision)))
     if cmd == "metrics":
         return cohort(read(p.local(args.file)))
     if cmd == "release" and action == "detect":
@@ -78,11 +88,15 @@ def execute(args, command):
         return {"run": run, "next": next_step(run)}
     if action == "start":
         require(args.route in routes[args.flow], "Not a writable route. Answer investigations and reviews in chat.")
+        require(not (args.scope_reason or args.approved_through) or
+                (args.scope_reason and args.approved_through == args.until),
+                "Wait for scope approval through the requested stop before starting")
     with p.writer():
         if cmd == "release" and action == "init":
             return init_profile(p, args.adapter)
         if action == "start":
-            run = start(p, args.flow, args.route, args.goal, args.until, args.pr)
+            run = start(p, args.flow, args.route, args.goal, args.until, args.pr, scope_reason=args.scope_reason,
+                        approved_through=args.approved_through)
             p.save("capabilities.json", doctor(p))
             return run
         if action == "migrate":
@@ -97,7 +111,8 @@ def execute(args, command):
             persist(p, run)
             return step
         if cmd == "run":
-            return control(p, action, run, getattr(args, "until", None), getattr(args, "step", None))
+            return control(p, action, run, getattr(args, "until", None), getattr(args, "step", None),
+                           approved_through=getattr(args, "approved_through", None))
         if cmd == "evidence":
             return submit(p, run, args.step, args.report, command, args.expected_exit, args.rerun)
         if cmd == "release":

@@ -1,5 +1,5 @@
 // Client-specific inventories and documented user-level plugin operations.
-import { accessSync, constants, lstatSync, realpathSync } from 'node:fs';
+import { accessSync, constants, lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { delimiter, join, isAbsolute, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -42,7 +42,12 @@ export function adapter(name, home, source) {
   const host = hosts[name];
   const folder = join(source, 'plugins', host.bundle);
   const skills = join(home, '.agents', 'skills');
-  const links = ['ingenify', 'ingenify-scale'].map(s => [join(skills, s), join(folder, 'skills', s)]);
+  // During an upgrade the active link set comes from the installed bundle, not the new CLI.
+  const links = () => {
+    const dir = join(folder, 'skills');
+    const names = lstatSync(dir, { throwIfNoEntry: false }) ? readdirSync(dir) : ['ingenify', 'ingenify-scale'];
+    return names.map(s => [join(skills, s), join(dir, s)]);
+  };
   const bin = host.bin && executable(host.bin);
   const command = (args, query = false) => {
     if (!bin) throw Error(host.bin + ' is not on PATH');
@@ -56,9 +61,10 @@ export function adapter(name, home, source) {
   const plugin = (...args) => command(['plugin', ...args]);
   const detect = () => {
     if (name === 'portable') {
-      const present = links.filter(([link]) => lstatSync(link, { throwIfNoEntry: false }));
+      const current = links();
+      const present = current.filter(([link]) => lstatSync(link, { throwIfNoEntry: false }));
       if (!present.length) return;
-      const owned = present.length === links.length && present.every(([link, target]) =>
+      const owned = present.length === current.length && present.every(([link, target]) =>
         lstatSync(link).isSymbolicLink() && realpathSync(link) === realpathSync(target));
       return { owned, enabled: owned };
     }

@@ -31,3 +31,5 @@ The diff is the evidence. Do not write a new file under `.ingenify/` for this sk
 ## Done
 
 The scope no longer has that slop. The summary is one to three sentences. It names each file you changed and any bug you fixed. Re-running on the same scope changes nothing when the slop is already gone.
+
+Limit cleanup to code. Route prose requests to `skills/ingenify/references/procedures/writing/procedure.md`. Preserve constraints in comments and all user-visible strings unless explicitly in scope.

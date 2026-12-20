@@ -5,19 +5,54 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from threading import Timer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DIST = ROOT / "dist"
+DIST = Path(os.environ.get("INGENIFY_TEST_DIST", ROOT / "dist")).resolve()
 sys.path.insert(0, str(ROOT / "scripts"))
 from validation.publication import archives
 from package import catalogs, sync
+from check_plugin import catalog, direct_names
 
 CLIENTS = {"claude": "claude", "codex": "openai", "cursor-agent": "cursor",
            "grok": "grok", "agy": "antigravity", "gemini": "gemini"}
 
 
+def codex_inventory(env, cwd):
+    """Use only the local skills inventory. Do not start a conversation or model turn."""
+    with subprocess.Popen(["codex", "app-server"], env=env, cwd=cwd, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) as proc:
+        timer = Timer(25, proc.kill)
+        timer.start()
+        try:
+            def request(method, params, message_id=None):
+                message = {"method": method, "params": params}
+                if message_id:
+                    message["id"] = message_id
+                print(json.dumps(message), file=proc.stdin, flush=True)
+                if message_id:
+                    for line in proc.stdout:
+                        response = json.loads(line)
+                        if response.get("id") == message_id:
+                            assert "result" in response, response.get("error")
+                            return response["result"]
+                    raise AssertionError("Codex did not return " + method)
+
+            request("initialize", {"clientInfo": {"name": "ingenify-check", "version": "1"},
+                                   "capabilities": {"experimentalApi": True}}, 1)
+            request("initialized", {})
+            data = request("skills/list", {"cwds": [str(cwd)], "forceReload": True}, 2)
+            return {skill["name"].removeprefix("ingenify:") for group in data["data"] for skill in group["skills"]
+                    if skill["name"].startswith("ingenify:") and skill["enabled"]
+                    and skill["description"].startswith("Ingenify:")}
+        finally:
+            timer.cancel()
+            proc.kill()
+
+
 def exercise(name, host):
+    expected = direct_names(catalog(ROOT))
     with tempfile.TemporaryDirectory() as temp:
         base = Path(temp)
         home = base / "home"
@@ -61,6 +96,8 @@ def exercise(name, host):
             version(".claude-plugin/plugin.json", current)
             run("plugin", "update", item)
             assert current in run("plugin", "list")
+            inventory = run("plugin", "details", item)
+            assert all(skill in inventory for skill in expected), "Missing Claude skill"
             run("plugin", "uninstall", item)
         if host == "openai":
             current = version("plugin.json", "0.9.9")
@@ -72,6 +109,7 @@ def exercise(name, host):
             version("plugin.json", current)
             run("plugin", "add", item)
             assert "installed, enabled" in run("plugin", "list")
+            assert codex_inventory(env, base) == expected, "Missing Codex skill"
             run("plugin", "remove", item)
         if host in ("grok", "cursor"):
             run("plugin", "validate", str(plugin))
@@ -81,17 +119,22 @@ def exercise(name, host):
             run("plugin", "install", str(plugin), "--trust")
             details = run("plugin", "details", "ingenify")
             assert "ingenify" in details
+            inventory = json.loads(run("inspect", "--json"))
+            assert {s["name"] for s in inventory["skills"] if s["source"].get("plugin_name") == "ingenify"
+                    and s["description"].startswith("Ingenify:")} == expected
             run("plugin", "update", "ingenify")
             run("plugin", "uninstall", "ingenify")
         if host == "antigravity":
             components = json.loads(run("plugin", "validate", str(plugin), "--strict", "--json"))["components"]
-            assert (components["skills"], components["agents"], components["rules"]) == (2, 9, 1)
+            assert (components["skills"], components["agents"], components["rules"]) == (len(direct_names(catalog(ROOT))), 9, 1)
             run("plugin", "install", str(plugin))
-            assert "ingenify" in run("plugin", "list", "--json")
+            assert any(row["name"] == "ingenify" and set(row["skills"]) == expected
+                       for row in json.loads(run("plugin", "list", "--json")))
             run("plugin", "uninstall", "ingenify")
         if host == "gemini":
             run("extensions", "install", str(plugin), "--consent", consent=True)
-            assert "ingenify-scale" in run("extensions", "list")
+            listed = run("extensions", "list")
+            assert all(f"{skill}: Ingenify:" in listed for skill in expected)
             run("extensions", "uninstall", "ingenify")
 
 
