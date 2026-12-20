@@ -152,7 +152,9 @@ Both jobs download the same tested artifact. GitHub Releases receives the six ve
 
 The npm package trusts [GitHub Actions through OIDC](https://docs.npmjs.com/trusted-publishers/). The configured repository is `mmoranodevelop/Ingenify`, workflow filename `release.yml`, environment `npm-release`, with direct publication enabled. Keep the environment restricted to version tags. Only the npm job can request an identity token. No npm secret or manual approval is needed per release. Update the trust configuration if you rename the workflow, environment or repository.
 
-Check both jobs in [Release](https://github.com/mmoranodevelop/Ingenify/actions/workflows/release.yml). GitHub re-downloads every asset. The npm job checks the registry's SHA-512 integrity, the downloaded bytes and `latest`. If one channel fails, inspect the logs and re-run the failed jobs for the same tag. A published npm version with matching bytes is verified without another publish. A different payload under the same version, an older candidate or an existing GitHub draft requires investigation. Never move a tag to different code. For a corrected build, use a new version. Marketplace submissions remain separate.
+Check both jobs in [Release](https://github.com/mmoranodevelop/Ingenify/actions/workflows/release.yml). GitHub re-downloads every asset. After publication the npm job waits up to 10 minutes for the version, tarball and `latest` tag to propagate. It retries only registry reads and finishes as soon as the tag, SHA-512 integrity and downloaded bytes match. A conflicting payload or newer `latest` fails immediately.
+
+If one channel fails, inspect the logs and re-run the failed jobs for the same tag. A published npm version with matching bytes is verified without another publish. A different payload under the same version, an older candidate or an existing GitHub draft requires investigation. Never move a tag to different code. For a corrected build, use a new version. Marketplace submissions remain separate.
 
 ## Reproduce the checks
 
